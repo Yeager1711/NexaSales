@@ -1,721 +1,1040 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import styles from './styles/home.module.css';
-import Popup from './popup/template_details/Template_Details';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    faSearch,
-    faBoltLightning,
-    faMugHot,
-    faDollarSign,
-    faChevronDown,
-    faTimes,
-} from '@fortawesome/free-solid-svg-icons';
-import { useApi } from 'app/lib/apiContext/apiContext';
-import { toast } from 'react-toastify';
-import Image from 'next/image';
-import Notifications from './Notifications/Notifications';
-import FeatureCard from './func/FeatureCard/page';
-import SupportError from 'app/feedback/SupportError/SupportError';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import CountUp from 'react-countup';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/autoplay';
-import GeminiButton from './feedback/Auto_Reply/gemini_button/Gemini';
-import GeminiReply from './feedback/Auto_Reply/genmini_reply/GenimiReply';
+    CalendarDays,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    ChevronRight,
+    CircleAlert,
+    Clock3,
+    Package,
+    Search,
+    ShoppingBag,
+    TrendingUp,
+    X,
+} from 'lucide-react';
+import styles from './styles/home.module.scss';
 
-interface Template {
-    template_id: number;
-    name: string;
-    image_url: string;
-    price: number;
-    description?: string;
-    status: string;
-    link?: string;
-    category: {
-        category_id: number;
-        category_name: string;
-    };
+type Product = 'Pandan USA' | 'Wofara 300WG';
+type OrderStatus = 'ordered' | 'shipping' | 'received' | 'delivered' | 'out-of-stock';
+type PaymentStatus = 'pending' | 'paid';
+
+interface Order {
+    id: string;
+    customer: string;
+    date: string;
+    product: Product;
+    quantity: number;
+    sellingPrice: number;
+    differenceQuantity: number;
+    differencePrice: number;
+    revenue: number;
+    differenceRevenue: number;
+    profit: number;
+    status: OrderStatus;
+    paymentStatus?: PaymentStatus;
+    note?: string;
 }
 
-interface Category {
-    category_id: number;
-    category_name: string;
-}
+type TimelineStep = {
+    id: string;
+    title: string;
+    description: string;
+    icon: typeof ShoppingBag;
+};
 
-interface UserProfile {
-    user_id: number;
-    full_name: string;
-    email: string;
-    phone: string | null;
-    address: string | null;
-    role: {
-        role_id: number;
-        name: string;
-    };
-}
+type SelectOption = {
+    value: string;
+    label: string;
+};
 
-interface Feedback {
-    feedback_id: number;
-    rating: number;
-    comment: string;
-    submitted_at: string;
-    user: {
-        user_id: number;
-        full_name: string;
-        email: string;
-        phone: string | null;
-        address: string | null;
-        password: string;
-        created_at: string | null;
-    };
-    template: Template; // Align with Template interface
-}
+/* ===================== CUSTOM SELECT ===================== */
+function CustomSelect({
+    value,
+    onChange,
+    options,
+    icon,
+}: {
+    value: string;
+    onChange: (value: string) => void;
+    options: SelectOption[];
+    icon: React.ReactNode;
+}) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
 
-interface ProductCardProps {
-    name: string;
-    image: string;
-    price: number;
-    status: string;
-    onClick: () => void;
-}
+    const selected = options.find((o) => o.value === value) || options[0];
 
-interface ProductListProps {
-    templates: Template[];
-    onProductClick: (template: Template) => void;
-    isLoading: boolean;
-}
-
-const apiUrl = process.env.NEXT_PUBLIC_APP_API_BASE_URL;
-const ProductCard: React.FC<ProductCardProps> = ({ name, image, price, status, onClick }) => (
-    <div className={styles.card_product} onClick={onClick}>
-        <div className={styles.image_products}>
-            <Image
-                src={image || '/default-image.jpg'}
-                alt={name}
-                width={300}
-                height={200}
-                priority={false}
-                unoptimized
-                style={{ aspectRatio: '3/2' }}
-            />
-            <div className={styles.card_overlay}>
-                <h3 className={styles.card_title}>{name}</h3>
-                <h3 className={styles.card_price}>{Number(price).toLocaleString('vi-VN') + ' VNĐ'}</h3>
-                <h3 className={styles.card_status}>{status.toUpperCase()}</h3>
-            </div>
-        </div>
-    </div>
-);
-
-const ProductCardSkeleton: React.FC = () => (
-    <div className={styles.card_product_skeleton}>
-        <div className={styles.image_products_skeleton}></div>
-    </div>
-);
-
-const HeadingSkeleton: React.FC = () => (
-    <div className={styles.heading_skeleton}>
-        <div className={styles.heading_skeleton_text}></div>
-    </div>
-);
-
-const CategorySkeleton: React.FC = () => (
-    <div className={styles.categories}>
-        {Array(3)
-            .fill(0)
-            .map((_, index) => (
-                <div key={index} className={styles.category_button_skeleton}></div>
-            ))}
-    </div>
-);
-
-const ProductList: React.FC<ProductListProps> = ({ templates, onProductClick, isLoading }) => {
-    const sortedTemplates = [...templates].sort((a, b) => b.template_id - a.template_id);
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     return (
-        <div className={styles.product_list}>
-            {isLoading ? (
-                <Swiper
-                    slidesPerView={1}
-                    spaceBetween={10}
-                    breakpoints={{
-                        375: { slidesPerView: 1.5, spaceBetween: 10 },
-                        600: { slidesPerView: 2.5, spaceBetween: 15 },
-                        1024: { slidesPerView: 3, spaceBetween: 15 },
-                    }}
-                    modules={[Autoplay, Navigation]}
-                    className={styles.swiper_container}
-                    autoplay={{ delay: 100000000000000, disableOnInteraction: false }}
-                    navigation={{
-                        prevEl: '.swiper-button-prev',
-                        nextEl: '.swiper-button-next',
-                    }}
-                >
-                    {Array(4)
-                        .fill(0)
-                        .map((_, index) => (
-                            <SwiperSlide key={index}>
-                                <ProductCardSkeleton />
-                            </SwiperSlide>
-                        ))}
-                    <button className="swiper-button-prev"></button>
-                    <button className="swiper-button-next"></button>
-                </Swiper>
-            ) : sortedTemplates.length === 0 ? (
-                <div className={styles.no_results}>Không tìm thấy kết quả</div>
-            ) : (
-                <Swiper
-                    slidesPerView={1}
-                    spaceBetween={10}
-                    breakpoints={{
-                        375: { slidesPerView: 1.5, spaceBetween: 10 },
-                        600: { slidesPerView: 2.2, spaceBetween: 15 },
-                        1024: { slidesPerView: 3, spaceBetween: 15 },
-                    }}
-                    modules={[Autoplay, Navigation]}
-                    className={styles.swiper_container}
-                    autoplay={{ delay: 10000, disableOnInteraction: false }}
-                    navigation={{
-                        prevEl: '.swiper-button-prev',
-                        nextEl: '.swiper-button-next',
-                    }}
-                >
-                    {sortedTemplates.map((template) => (
-                        <SwiperSlide key={template.template_id}>
-                            <ProductCard
-                                name={template.name}
-                                image={template.image_url}
-                                price={template.price}
-                                status={template.status}
-                                onClick={() => onProductClick(template)}
-                            />
-                        </SwiperSlide>
+        <div className={styles.selectWrap} ref={ref}>
+            <button
+                type="button"
+                className={`${styles.selectTrigger} ${open ? styles.selectOpen : ''}`}
+                onClick={() => setOpen((prev) => !prev)}
+            >
+                <span className={styles.selectIcon}>{icon}</span>
+                <span className={styles.selectLabel}>{selected.label}</span>
+                <ChevronDown size={15} className={styles.selectChevron} />
+            </button>
+
+            {open && (
+                <div className={styles.dropdown}>
+                    {options.map((opt) => (
+                        <button
+                            key={opt.value}
+                            type="button"
+                            className={`${styles.dropdownItem} ${opt.value === value ? styles.dropdownItemActive : ''}`}
+                            onClick={() => {
+                                onChange(opt.value);
+                                setOpen(false);
+                            }}
+                        >
+                            <span>{opt.label}</span>
+                            {opt.value === value && <Check size={14} strokeWidth={2.5} />}
+                        </button>
                     ))}
-                    <button className="swiper-button-prev"></button>
-                    <button className="swiper-button-next"></button>
-                </Swiper>
+                </div>
             )}
         </div>
     );
+}
+
+/* ===================== DATA ===================== */
+const orders: Order[] = [
+    {
+        id: 'DH-001',
+        customer: 'Chị 2 Đực',
+        date: '17/12/2026',
+        product: 'Wofara 300WG',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 24000,
+        revenue: 5600000,
+        differenceRevenue: 4800000,
+        profit: 800000,
+        status: 'delivered',
+        paymentStatus: 'pending',
+        note: 'Đã giao hàng. Đang chờ nhận thanh toán.',
+    },
+    {
+        id: 'DH-002',
+        customer: 'Dì 8',
+        date: '19/12/2026',
+        product: 'Wofara 300WG',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 24000,
+        revenue: 5600000,
+        differenceRevenue: 4800000,
+        profit: 800000,
+        status: 'shipping',
+        paymentStatus: 'pending',
+        note: 'Đơn hàng đang trong quá trình vận chuyển.',
+    },
+    {
+        id: 'DH-003',
+        customer: 'Chị Thảo',
+        date: '20/12/2026',
+        product: 'Wofara 300WG',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 23000,
+        revenue: 5600000,
+        differenceRevenue: 4600000,
+        profit: 1000000,
+        status: 'ordered',
+        paymentStatus: 'pending',
+        note: 'Đơn hàng đã được đặt, đang chờ xử lý.',
+    },
+    {
+        id: 'DH-004',
+        customer: 'Đơn số lượng lớn Panda',
+        date: '6/12/2026',
+        product: 'Pandan USA',
+        quantity: 800,
+        sellingPrice: 28000,
+        differenceQuantity: 800,
+        differencePrice: 25000,
+        revenue: 22400000,
+        differenceRevenue: 20000000,
+        profit: 2400000,
+        status: 'out-of-stock',
+        note: 'Sản phẩm hiện đang hết hàng. Đơn hàng chưa được đặt.',
+    },
+    {
+        id: 'DH-005',
+        customer: 'Chị Châu',
+        date: '05/12/2026',
+        product: 'Pandan USA',
+        quantity: 100,
+        sellingPrice: 28000,
+        differenceQuantity: 100,
+        differencePrice: 25000,
+        revenue: 2800000,
+        differenceRevenue: 2500000,
+        profit: 300000,
+        status: 'delivered',
+        paymentStatus: 'paid',
+    },
+    {
+        id: 'DH-006',
+        customer: 'Cô Hồng',
+        date: '13/12/2026',
+        product: 'Wofara 300WG',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 24000,
+        revenue: 5600000,
+        differenceRevenue: 4800000,
+        profit: 800000,
+        status: 'delivered',
+        paymentStatus: 'paid',
+    },
+    {
+        id: 'DH-007',
+        customer: 'Chị 4',
+        date: '21/11/2026',
+        product: 'Pandan USA',
+        quantity: 50,
+        sellingPrice: 32000,
+        differenceQuantity: 50,
+        differencePrice: 25000,
+        revenue: 1600000,
+        differenceRevenue: 1250000,
+        profit: 350000,
+        status: 'delivered',
+        paymentStatus: 'paid',
+    },
+    {
+        id: 'DH-008',
+        customer: 'Chị Thảo',
+        date: '20/12/2026',
+        product: 'Pandan USA',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 25000,
+        revenue: 5600000,
+        differenceRevenue: 5000000,
+        profit: 600000,
+        status: 'out-of-stock',
+        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
+    },
+    {
+        id: 'DH-009',
+        customer: 'Chị 4 Ân',
+        date: '07/12/2026',
+        product: 'Pandan USA',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 25000,
+        revenue: 5600000,
+        differenceRevenue: 5000000,
+        profit: 600000,
+        status: 'out-of-stock',
+        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
+    },
+    {
+        id: 'DH-010',
+        customer: 'Chị 10 Công',
+        date: '07/12/2026',
+        product: 'Pandan USA',
+        quantity: 200,
+        sellingPrice: 28000,
+        differenceQuantity: 200,
+        differencePrice: 25000,
+        revenue: 5600000,
+        differenceRevenue: 5000000,
+        profit: 600000,
+        status: 'out-of-stock',
+        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
+    },
+    {
+        id: 'DH-011',
+        customer: 'Dì Út (Cai Lậy)',
+        date: '07/12/2026',
+        product: 'Pandan USA',
+        quantity: 100,
+        sellingPrice: 28000,
+        differenceQuantity: 100,
+        differencePrice: 25000,
+        revenue: 2800000,
+        differenceRevenue: 2500000,
+        profit: 300000,
+        status: 'out-of-stock',
+        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
+    },
+];
+
+const statusInfo: Record<
+    OrderStatus,
+    {
+        label: string;
+        className: string;
+        icon: typeof ShoppingBag;
+    }
+> = {
+    ordered: {
+        label: 'Đã đặt',
+        className: 'ordered',
+        icon: ShoppingBag,
+    },
+    shipping: {
+        label: 'Đang vận chuyển',
+        className: 'shipping',
+        icon: Package,
+    },
+    received: {
+        label: 'Đã nhận',
+        className: 'received',
+        icon: CheckCircle2,
+    },
+    delivered: {
+        label: 'Đã giao',
+        className: 'delivered',
+        icon: CheckCircle2,
+    },
+    'out-of-stock': {
+        label: 'Đang hết hàng',
+        className: 'outOfStock',
+        icon: CircleAlert,
+    },
 };
 
-const Home: React.FC = () => {
-    const { getTemplates, getCategories, getUserProfile, accessToken } = useApi();
-    const [selectedProduct, setSelectedProduct] = useState<Template | null>(null);
-    const [searchQuery, setSearchQuery] = useState<string>('');
-    const [allTemplates, setAllTemplates] = useState<Template[]>([]);
-    const [filteredTemplates, setFilteredTemplates] = useState<Template[]>([]);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
-    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [isSupportOpen, setIsSupportOpen] = useState<boolean>(false);
-    const [isAnimating, setIsAnimating] = useState<boolean>(false);
-    const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
-    const [isReplyVisible, setIsReplyVisible] = useState<boolean>(false);
-    const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
-    const [isFeedbackLoading, setIsFeedbackLoading] = useState<boolean>(false);
+const paymentStatusInfo: Record<
+    PaymentStatus,
+    {
+        label: string;
+        className: string;
+        icon: typeof Clock3;
+    }
+> = {
+    pending: {
+        label: 'Chờ nhận thanh toán',
+        className: 'paymentPending',
+        icon: Clock3,
+    },
+    paid: {
+        label: 'Đã thanh toán',
+        className: 'paymentPaid',
+        icon: CheckCircle2,
+    },
+};
 
-    const openReply = () => {
-        setIsReplyVisible(true);
-    };
+const timelineSteps: TimelineStep[] = [
+    {
+        id: 'ordered',
+        title: 'Đã đặt hàng',
+        description: 'Đơn hàng đã được xác nhận.',
+        icon: ShoppingBag,
+    },
+    {
+        id: 'shipping',
+        title: 'Đang vận chuyển',
+        description: 'Sản phẩm đang được chuyển đến khách hàng.',
+        icon: Package,
+    },
+    {
+        id: 'received',
+        title: 'Đã nhận hàng',
+        description: 'Khách hàng đã nhận được sản phẩm.',
+        icon: CheckCircle2,
+    },
+    {
+        id: 'delivered',
+        title: 'Đã giao hàng',
+        description: 'Quá trình giao hàng đã hoàn tất.',
+        icon: Check,
+    },
+    {
+        id: 'payment',
+        title: 'Nhận thanh toán',
+        description: 'Hoàn tất thanh toán đơn hàng.',
+        icon: CheckCircle2,
+    },
+];
 
-    const closeReply = () => {
-        setIsReplyVisible(false);
-    };
+const statusOrder: OrderStatus[] = ['ordered', 'shipping', 'received', 'delivered'];
 
-    useEffect(() => {
-        AOS.init({
-            duration: 1000,
-            once: true,
-        });
+const productOptions: SelectOption[] = [
+    { value: 'all', label: 'Tất cả mặt hàng' },
+    { value: 'Pandan USA', label: 'Pandan USA' },
+    { value: 'Wofara 300WG', label: 'Wofara 300WG' },
+];
+
+const statusOptions: SelectOption[] = [
+    { value: 'all', label: 'Tất cả trạng thái' },
+    { value: 'ordered', label: 'Đã đặt' },
+    { value: 'shipping', label: 'Đang vận chuyển' },
+    { value: 'received', label: 'Đã nhận' },
+    { value: 'delivered', label: 'Đã giao' },
+    { value: 'out-of-stock', label: 'Đang hết hàng' },
+];
+
+const paymentOptions: SelectOption[] = [
+    { value: 'all', label: 'Tất cả thanh toán' },
+    { value: 'pending', label: 'Chờ nhận thanh toán' },
+    { value: 'paid', label: 'Đã thanh toán' },
+];
+
+/* ===================== HELPERS ===================== */
+const formatMoney = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+
+const formatCompactMoney = (value: number) => {
+    if (value >= 1000000) {
+        return `${(value / 1000000).toLocaleString('vi-VN', {
+            maximumFractionDigits: 2,
+        })}tr`;
+    }
+
+    if (value >= 1000) {
+        return `${(value / 1000).toLocaleString('vi-VN')}k`;
+    }
+
+    return formatMoney(value);
+};
+
+const formatQuantity = (value: number) => new Intl.NumberFormat('vi-VN').format(value);
+
+const parseOrderDate = (date: string): number => {
+    const [day, month, year] = date.split('/').map(Number);
+    return new Date(year, month - 1, day).getTime();
+};
+
+function getCurrentStatus(order: Order) {
+    if (order.status === 'out-of-stock') {
+        return statusInfo['out-of-stock'];
+    }
+
+    if (order.status === 'delivered' && order.paymentStatus) {
+        return paymentStatusInfo[order.paymentStatus];
+    }
+
+    return statusInfo[order.status];
+}
+
+function getTimelineStepState(order: Order, stepId: string) {
+    if (order.status === 'out-of-stock') {
+        return 'upcoming';
+    }
+
+    if (stepId === 'payment') {
+        if (order.status !== 'delivered') {
+            return 'upcoming';
+        }
+
+        return order.paymentStatus === 'paid' ? 'completed' : 'current';
+    }
+
+    const currentIndex = statusOrder.indexOf(order.status);
+    const stepIndex = statusOrder.indexOf(stepId as OrderStatus);
+
+    if (stepIndex < currentIndex) {
+        return 'completed';
+    }
+
+    if (stepIndex === currentIndex) {
+        return 'current';
+    }
+
+    return 'upcoming';
+}
+
+/* ===================== COMPONENT ===================== */
+export default function OrderManagement() {
+    const [selectedProduct, setSelectedProduct] = useState('all');
+    const [selectedStatus, setSelectedStatus] = useState('all');
+    const [selectedPayment, setSelectedPayment] = useState('all');
+    const [search, setSearch] = useState('');
+    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+    const [drawerVisible, setDrawerVisible] = useState(false);
+
+    const filteredOrders = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        return orders
+            .filter((order) => {
+                const matchesProduct = selectedProduct === 'all' || order.product === selectedProduct;
+                const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
+                const matchesPayment = selectedPayment === 'all' || order.paymentStatus === selectedPayment;
+
+                const matchesSearch =
+                    order.customer.toLowerCase().includes(keyword) ||
+                    order.id.toLowerCase().includes(keyword) ||
+                    order.product.toLowerCase().includes(keyword);
+
+                return matchesProduct && matchesStatus && matchesPayment && matchesSearch;
+            })
+            .sort((a, b) => parseOrderDate(b.date) - parseOrderDate(a.date));
+    }, [selectedProduct, selectedStatus, selectedPayment, search]);
+
+    const totals = useMemo(() => {
+        const confirmedOrders = orders.filter((order) => order.status !== 'out-of-stock');
+        const deliveredOrders = confirmedOrders.filter((order) => order.status === 'delivered');
+        const unpaidOrders = deliveredOrders.filter((order) => order.paymentStatus === 'pending');
+        const expectedOrders = orders.filter((order) => order.status === 'out-of-stock');
+
+        return {
+            totalOrders: confirmedOrders.length,
+            delivered: deliveredOrders.length,
+            revenue: confirmedOrders.reduce((sum, order) => sum + order.revenue, 0),
+            profit: confirmedOrders.reduce((sum, order) => sum + order.profit, 0),
+            expectedProfit: expectedOrders.reduce((sum, order) => sum + order.profit, 0),
+            unpaidCount: unpaidOrders.length,
+        };
     }, []);
 
-    const toggleSupportPopup = () => {
-        setIsSupportOpen((prev) => !prev);
+    const openDetails = (order: Order) => {
+        setSelectedOrder(order);
+        requestAnimationFrame(() => {
+            setDrawerVisible(true);
+        });
     };
 
-    // Fetch templates and categories
-    useEffect(() => {
-        const fetchTemplatesAndCategories = async () => {
-            setIsLoading(true);
-            try {
-                const fetchedCategories = await getCategories();
-                const sortedCategories = fetchedCategories.sort((a: Category, b: Category) => {
-                    if (a.category_name === 'Thiệp cưới') return -1;
-                    if (b.category_name === 'Thiệp cưới') return 1;
-                    return a.category_name.localeCompare(b.category_name);
-                });
-                setCategories(sortedCategories);
+    const closeDetails = () => {
+        setDrawerVisible(false);
+        window.setTimeout(() => {
+            setSelectedOrder(null);
+        }, 400);
+    };
 
-                const templates = await getTemplates();
-                setAllTemplates(templates);
-                setFilteredTemplates(templates);
-            } catch {
-                toast.error('Không thể tải danh mục hoặc mẫu thiệp');
-            } finally {
-                setIsLoading(false);
+    useEffect(() => {
+        if (!selectedOrder) return;
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                closeDetails();
             }
         };
-        fetchTemplatesAndCategories();
-    }, [getTemplates, getCategories]);
 
-    // Fetch user profile
-    useEffect(() => {
-        const fetchUserProfile = async () => {
-            if (!accessToken) {
-                setUserProfile(null);
-                return;
-            }
-            try {
-                const userProfileData = await getUserProfile();
-                setUserProfile(userProfileData);
-            } catch {
-                toast.error('Không thể tải hồ sơ người dùng');
-            }
+        document.addEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = '';
         };
-        fetchUserProfile();
-    }, [getUserProfile]);
+    }, [selectedOrder]);
 
-    // Fetch feedback data
-    useEffect(() => {
-        const fetchFeedbacks = async () => {
-            setIsFeedbackLoading(true);
-            try {
-                const response = await fetch(`${apiUrl}/user-feedback/all-user-feedback`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-                    },
-                });
-                if (!response.ok) {
-                    throw new Error('Failed to fetch feedbacks');
-                }
-                const data: Feedback[] = await response.json();
-                setFeedbacks(data);
-            } catch {
-                toast.error('Không thể tải phản hồi của khách hàng');
-            } finally {
-                setIsFeedbackLoading(false);
-            }
-        };
-        fetchFeedbacks();
-    }, [accessToken]);
-
-    const handleSearch = async () => {
-        setIsLoading(true);
-        try {
-            const templates = await getTemplates();
-            const query = searchQuery.trim().toLowerCase();
-
-            const filtered = query
-                ? templates.filter((template) => {
-                      const matchesName = template.name.toLowerCase().includes(query);
-                      const matchesCategory = template.category.category_name.toLowerCase().includes(query);
-                      return matchesName || matchesCategory;
-                  })
-                : templates;
-
-            setAllTemplates(templates);
-            setFilteredTemplates(filtered);
-            setSelectedCategoryId(null);
-        } catch {
-            toast.error('Không thể tìm kiếm mẫu thiệp');
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleClearSearch = () => {
-        setSearchQuery('');
-        setFilteredTemplates(allTemplates);
-        setSelectedCategoryId(null);
-    };
-
-    const handleSearchFocus = () => {
-        setIsSearchFocused(true);
-    };
-
-    const handleSearchBlur = () => {
-        setIsSearchFocused(false);
-    };
-
-    const handleCategoryClick = (categoryId: number) => {
-        setSelectedCategoryId(categoryId);
-        const filtered = allTemplates.filter((template) => template.category.category_id === categoryId);
-        setFilteredTemplates(filtered);
-        setSearchQuery('');
-    };
-
-    const handleShowAll = () => {
-        setSelectedCategoryId(null);
-        setFilteredTemplates(allTemplates);
-        setSearchQuery('');
-    };
-
-    const handleProductClick = (template: Template) => {
-        setSelectedProduct(template);
-    };
-
-    const handleClosePopup = () => {
-        setSelectedProduct(null);
-    };
-
-    const handleFeedbackClick = (template: Template) => {
-        setSelectedProduct(template);
-    };
-
-    const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            handleSearch();
-        }
-    };
-
-    const groupedTemplates = categories.reduce(
-        (acc, category) => {
-            const templatesInCategory = filteredTemplates.filter(
-                (template) => template.category.category_id === category.category_id
-            );
-            if (templatesInCategory.length > 0) {
-                acc[category.category_name] = templatesInCategory;
-            }
-            return acc;
-        },
-        {} as Record<string, Template[]>
-    );
-
-    const sortedGroupedTemplates = Object.entries(groupedTemplates).sort(([a], [b]) => {
-        if (a === 'Thiệp cưới') return -1;
-        if (b === 'Thiệp cưới') return 1;
-        return a.localeCompare(b);
-    });
-
-    const handleCreateClick = () => {
-        setIsAnimating(true);
-        setTimeout(() => {
-            setIsAnimating(false);
-        }, 3000);
+    const resetFilters = () => {
+        setSelectedProduct('all');
+        setSelectedStatus('all');
+        setSelectedPayment('all');
+        setSearch('');
     };
 
     return (
-        <main className={styles.main}>
-            <div className={styles.wrapper_main}>
+        <main className={styles.page}>
+            <div className={styles.container}>
+                {/* HEADER */}
                 <header className={styles.header}>
-                    <h1 className={styles.header_title}>Bạn thích mẫu thiệp như nào ?</h1>
-                    <div className={styles.wrapper_expend}>
-                        <div className={`${styles.search_bar} ${isSearchFocused ? styles.search_bar_expanded : ''}`}>
-                            <input
-                                type="text"
-                                placeholder="Tìm kiếm theo Tên, loại, template...."
-                                className={styles.search_input}
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                onKeyPress={handleKeyPress}
-                                onFocus={handleSearchFocus}
-                                onBlur={handleSearchBlur}
-                            />
-                            {searchQuery && (
-                                <span className={styles.clear_icon} onClick={handleClearSearch}>
-                                    <FontAwesomeIcon icon={faTimes} />
-                                </span>
-                            )}
-                            <span className={styles.search_icon} onClick={handleSearch}>
-                                <FontAwesomeIcon icon={faSearch} />
-                            </span>
+                    <div className={styles.headerLeft}>
+                        <div className={styles.brandMark}>
+                            <ShoppingBag size={21} strokeWidth={1.7} />
                         </div>
-                        {isLoading ? (
-                            <CategorySkeleton />
-                        ) : (
-                            <div className={styles.categories}>
-                                {categories.length > 0 ? (
-                                    <>
-                                        <button
-                                            className={`${styles.category_button} ${
-                                                selectedCategoryId === null ? styles.active : ''
-                                            }`}
-                                            onClick={handleShowAll}
-                                        >
-                                            Tất cả
-                                        </button>
-                                        {categories.map((category) => (
-                                            <button
-                                                key={category.category_id}
-                                                className={`${styles.category_button} ${
-                                                    selectedCategoryId === category.category_id ? styles.active : ''
-                                                }`}
-                                                onClick={() => handleCategoryClick(category.category_id)}
-                                            >
-                                                {category.category_name}
-                                            </button>
-                                        ))}
-                                    </>
-                                ) : (
-                                    <div className={styles.no_categories}>Không có danh mục</div>
-                                )}
+
+                        <div>
+                            <div className={styles.breadcrumb}>
+                                QUẢN LÝ <span>/</span> KINH DOANH
                             </div>
-                        )}
+                            <h1>Đơn đặt hàng</h1>
+                            <p>Theo dõi đơn hàng, vận chuyển và thanh toán.</p>
+                        </div>
+                    </div>
+
+                    <div className={styles.headerDate}>
+                        <CalendarDays size={17} />
+                        <span>Tháng 12, 2026</span>
                     </div>
                 </header>
 
-                {isLoading ? (
-                    <HeadingSkeleton />
-                ) : (
-                    <h1 className={styles.heading}>Hi, {userProfile?.full_name || 'Everyone'}! 👋</h1>
-                )}
+                {/* OVERVIEW */}
+                <div className={styles.overview}>
+                    <div className={styles.overviewHeading}>
+                        <div>
+                            <span className={styles.sectionEyebrow}>BUSINESS OVERVIEW</span>
+                            <h2>Tổng quan kinh doanh</h2>
+                        </div>
 
-                <Notifications />
+                        <span className={styles.periodLabel}>
+                            <span />
+                            Dữ liệu hiện tại
+                        </span>
+                    </div>
 
-                <div className={styles.statsSection} data-aos="fade-up">
-                    <h2 className={styles.statsTitle}>Những con số biết nói</h2>
-                    <p className={styles.statsDescription}>
-                        Tạo ngay thiệp cưới điện tử để tiết kiệm thời gian, tiện lợi và tạo nên một thiệp độc đáo theo
-                        phong cách riêng của bạn.
-                    </p>
                     <div className={styles.statsGrid}>
-                        <div className={styles.statItem} data-aos="fade-up" data-aos-delay="200">
-                            <span className={styles.statNumber}>
-                                <CountUp end={217} duration={2.5} />
-                            </span>
-                            <span className={styles.statLabel}>Thiệp được tạo</span>
-                        </div>
-                        <div className={styles.statItem} data-aos="fade-up" data-aos-delay="400">
-                            <span className={styles.statNumber}>
-                                <CountUp end={2101} duration={2.5} />
-                            </span>
-                            <span className={styles.statLabel}>Khách mời</span>
-                        </div>
-                        <div className={styles.statItem} data-aos="fade-up" data-aos-delay="600">
-                            <span className={styles.statNumber}>
-                                <CountUp end={1000} suffix="+" duration={2.5} />
-                            </span>
-                            <span className={styles.statLabel}>Lượt xem thiệp</span>
-                        </div>
-                    </div>
-                    <button className={styles.createButton} onClick={handleCreateClick}>
-                        Tạo thiệp <FontAwesomeIcon icon={faChevronDown} />
-                    </button>
-                </div>
+                        <article className={`${styles.statCard} ${styles.mainStat}`}>
+                            <div className={styles.statTop}>
+                                <span>Tổng doanh thu</span>
+                                <div className={styles.statIcon}>
+                                    <TrendingUp size={19} />
+                                </div>
+                            </div>
+                            <div className={styles.statValue}>{formatCompactMoney(totals.revenue)}</div>
+                            <div className={styles.statBottom}>
+                                <span>{totals.totalOrders} đơn đã xác nhận</span>
+                                <TrendingUp size={16} />
+                            </div>
+                        </article>
 
-                <div className={`${styles.layer_default} ${isAnimating ? styles.animateLayer : ''}`}>
-                    {isLoading ? (
-                        <div className={styles.section_skeleton}>
-                            <div className={styles.section_title_skeleton}></div>
-                            <ProductList templates={[]} onProductClick={handleProductClick} isLoading={true} />
-                        </div>
-                    ) : sortedGroupedTemplates.length === 0 ? (
-                        <div className={styles.no_results}>Không tìm thấy kết quả</div>
-                    ) : (
-                        sortedGroupedTemplates.map(([categoryName, templates]) => (
-                            <div key={categoryName} className={styles.category_section}>
-                                <h2 className={styles.section_title}>{categoryName}</h2>
-                                <ProductList
-                                    templates={templates}
-                                    onProductClick={handleProductClick}
-                                    isLoading={false}
-                                />
+                        <article className={styles.statCard}>
+                            <div className={styles.statTop}>
+                                <span>Lợi nhuận</span>
+                                <div className={styles.statIcon}>
+                                    <TrendingUp size={19} />
+                                </div>
                             </div>
-                        ))
-                    )}
-                </div>
+                            <div className={styles.statValue}>{formatCompactMoney(totals.profit)}</div>
+                            <div className={styles.statBottom}>
+                                <span>Lợi nhuận từ tất cả đơn đã đặt</span>
+                            </div>
+                        </article>
 
-                <div className={styles.advantage}>
-                    <span data-aos="fade-in" data-aos-delay="200">
-                        Ưu điểm
-                    </span>
-                    <h1 className={styles.advantage_h1} data-aos="fade-up" data-aos-delay="400">
-                        Thiệp cưới của Minto có gì đặc biệt ? <strong>Tại sao bạn nên sử dụng ?</strong>
-                    </h1>
-                    <p className={styles.advantage_text} data-aos="fade-up" data-aos-delay="600">
-                        Tạo thiệp nhanh chóng, lưu giữ kỉ niệm cưới của bạn và chia sẻ với bạn bè người thân của bạn một
-                        cách tiện lợi.
-                    </p>
+                        <article className={styles.statCard}>
+                            <div className={styles.statTop}>
+                                <span>Đơn hàng</span>
+                                <div className={styles.statIcon}>
+                                    <Package size={19} />
+                                </div>
+                            </div>
+                            <div className={styles.statValue}>
+                                {totals.totalOrders}
+                                <small> đơn</small>
+                            </div>
+                            <div className={styles.statBottom}>
+                                <span>
+                                    {totals.delivered} đã giao · {totals.unpaidCount} chờ thanh toán
+                                </span>
+                            </div>
+                        </article>
 
-                    <div className={styles.advantage_wrapper}>
-                        <div className={styles.advantage_box} data-aos="fade-up" data-aos-delay="300">
-                            <div className={styles.advantage_box__flex}>
-                                <FontAwesomeIcon icon={faBoltLightning} />
+                        <article className={`${styles.statCard} ${styles.expectedStat}`}>
+                            <div className={styles.statTop}>
+                                <span>Lợi nhuận dự kiến</span>
+                                <div className={styles.statIcon}>
+                                    <Clock3 size={19} />
+                                </div>
                             </div>
-                            <div className={styles.advantage_box__right}>
-                                <h4>Nhanh chóng</h4>
-                                <p>
-                                    Tạo thiệp cưới chỉ trong vài phút, không cần phải đến cửa hàng in ấn. Tùy chỉnh nội
-                                    dung và hình ảnh theo ý muốn.
-                                </p>
+                            <div className={styles.statValue}>{formatCompactMoney(totals.expectedProfit)}</div>
+                            <div className={styles.statBottom}>
+                                <span>Đơn hàng chưa đặt do hết hàng</span>
                             </div>
-                        </div>
-
-                        <div className={styles.advantage_box} data-aos="fade-up" data-aos-delay="600">
-                            <div className={styles.advantage_box__flex}>
-                                <FontAwesomeIcon icon={faMugHot} />
-                            </div>
-                            <div className={styles.advantage_box__right}>
-                                <h4>Tiện lợi</h4>
-                                <p>
-                                    Bạn có thể tạo thiệp từ bất kỳ đâu, chỉ cần kết nối internet và sử dụng các công cụ
-                                    tạo thiệp online của <strong>Minto</strong>.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className={styles.advantage_box} data-aos="fade-up" data-aos-delay="900">
-                            <div className={styles.advantage_box__flex}>
-                                <FontAwesomeIcon icon={faDollarSign} />
-                            </div>
-                            <div className={styles.advantage_box__right}>
-                                <h4>Nhận tiền mừng qua QR của bạn</h4>
-                                <p>Nhận hồng bao sớm từ bạn bè bằng cách gắn QR ngân hàng vào thiệp.</p>
-                            </div>
-                        </div>
+                        </article>
                     </div>
                 </div>
 
-                <FeatureCard />
+                {/* ORDER SECTION */}
+                <div className={styles.orderSection}>
+                    <div className={styles.orderHeading}>
+                        <div>
+                            <span className={styles.sectionEyebrow}>ORDER MANAGEMENT</span>
+                            <h2>Danh sách đơn hàng</h2>
+                            <p>Quản lý đơn đặt, tình trạng giao hàng và thanh toán.</p>
+                        </div>
 
-                <div className={styles.feedbacks_user}>
-                    <h1 className={styles.feedbacksUser_h1} data-aos="fade-up" data-aos-delay="400">
-                        Cảm nhận của khách hàng về các mẫu thiệp
-                    </h1>
-                    {isFeedbackLoading ? (
-                        <Swiper
-                            slidesPerView={1}
-                            spaceBetween={20}
-                            breakpoints={{
-                                375: { slidesPerView: 1.5, spaceBetween: 10 },
-                                600: { slidesPerView: 2.5, spaceBetween: 15 },
-                                1024: { slidesPerView: 3, spaceBetween: 15 },
-                            }}
-                            modules={[Autoplay]}
-                            className={styles.swiper_container}
-                            autoplay={{ delay: 5000, disableOnInteraction: false }}
-                        >
-                            {Array(3)
-                                .fill(0)
-                                .map((_, index) => (
-                                    <SwiperSlide key={index}>
-                                        <div className={styles.box_feedback}>
-                                            <div className={styles.customer_name}>Đang tải...</div>
-                                            <div className={styles.template_name}>Mẫu: Đang tải...</div>
-                                            <p className={styles.comment}>Đang tải phản hồi...</p>
-                                        </div>
-                                    </SwiperSlide>
-                                ))}
-                        </Swiper>
-                    ) : feedbacks.length === 0 ? (
-                        <div className={styles.no_results}>Không có phản hồi nào</div>
-                    ) : (
-                        <Swiper
-                            slidesPerView={1}
-                            spaceBetween={20}
-                            loop={true}
-                            breakpoints={{
-                                375: { slidesPerView: 1.5, spaceBetween: 10 },
-                                600: { slidesPerView: 2.5, spaceBetween: 15 },
-                                1024: { slidesPerView: 3, spaceBetween: 15 },
-                            }}
-                            modules={[Autoplay]}
-                            className={styles.swiper_container}
-                            autoplay={{ delay: 5000, disableOnInteraction: false }}
-                        >
-                            {feedbacks.map((fb) => (
-                                <SwiperSlide key={fb.feedback_id}>
-                                    <div
-                                        className={styles.box_feedback}
-                                        onClick={() => handleFeedbackClick(fb.template)}
+                        <div className={styles.orderCount}>
+                            <span>{filteredOrders.length.toString().padStart(2, '0')}</span>
+                            <span>ĐƠN HÀNG</span>
+                        </div>
+                    </div>
+
+                    {/* TOOLBAR */}
+                    <div className={styles.toolbar}>
+                        <div className={styles.searchBox}>
+                            <Search size={18} />
+                            <input
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Tìm tên khách hàng, mã đơn..."
+                            />
+                            {search && (
+                                <button type="button" onClick={() => setSearch('')} aria-label="Xóa tìm kiếm">
+                                    <X size={15} />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className={styles.filterGroup}>
+                            <CustomSelect
+                                value={selectedProduct}
+                                onChange={setSelectedProduct}
+                                options={productOptions}
+                                icon={<Package size={16} />}
+                            />
+
+                            <CustomSelect
+                                value={selectedStatus}
+                                onChange={setSelectedStatus}
+                                options={statusOptions}
+                                icon={<ShoppingBag size={16} />}
+                            />
+
+                            <CustomSelect
+                                value={selectedPayment}
+                                onChange={setSelectedPayment}
+                                options={paymentOptions}
+                                icon={<CheckCircle2 size={16} />}
+                            />
+                        </div>
+                    </div>
+
+                    {/* LIST */}
+                    <div className={styles.orderList}>
+                        <div className={styles.listHeader}>
+                            <span>KHÁCH HÀNG</span>
+                            <span>NGÀY ĐẶT</span>
+                            <span>SỐ LƯỢNG</span>
+                            <span>DOANH THU</span>
+                            <span>LỢI NHUẬN</span>
+                            <span>TRẠNG THÁI HIỆN TẠI</span>
+                            <span />
+                        </div>
+
+                        {filteredOrders.length > 0 ? (
+                            filteredOrders.map((order, index) => {
+                                const currentStatus = getCurrentStatus(order);
+                                const StatusIcon = currentStatus.icon;
+
+                                return (
+                                    <button
+                                        type="button"
+                                        className={styles.orderRow}
+                                        key={order.id}
+                                        onClick={() => openDetails(order)}
+                                        style={{ animationDelay: `${index * 55}ms` }}
                                     >
-                                        <div className={styles.customer_name}>{fb.user.full_name}</div>
-                                        <div className={styles.template_name}>Mẫu: {fb.template.name}</div>
-                                        <p className={styles.comment}>{fb.comment}</p>
-                                    </div>
-                                </SwiperSlide>
-                            ))}
-                        </Swiper>
-                    )}
-                </div>
+                                        <div className={styles.customerCell}>
+                                            <div className={styles.customerAvatar}>{order.customer.charAt(0)}</div>
+                                            <div className={styles.customerInfo}>
+                                                <strong>{order.customer}</strong>
+                                                <span>
+                                                    {order.id} · {order.product}
+                                                </span>
+                                            </div>
+                                        </div>
 
-                <div className={styles.faqSection}>
-                    <div className={styles.faqSection_flex}>
-                        <div className={styles.faqSection_box}>
-                            <h3 className={styles.title} data-aos="fade-in" data-aos-delay="100">
-                                Câu hỏi thường gặp
-                            </h3>
-                            <span className={styles.text} data-aos="fade-in" data-aos-delay="300">
-                                Không giải đáp được thắc mắc của bạn? <strong>Liên hệ</strong> với chúng tôi để được hỗ
-                                trợ.
-                            </span>
-                        </div>
+                                        <div className={styles.dateCell}>
+                                            <CalendarDays size={15} />
+                                            {order.date}
+                                        </div>
+
+                                        <div className={styles.quantityCell}>
+                                            <strong>{formatQuantity(order.quantity)}</strong>
+                                            <span>gói</span>
+                                        </div>
+
+                                        <div className={styles.revenueCell}>
+                                            <strong>{formatCompactMoney(order.revenue)}</strong>
+                                            <span>Giá {formatCompactMoney(order.sellingPrice)}/gói</span>
+                                        </div>
+
+                                        <div className={styles.profitCell}>
+                                            <strong>+{formatCompactMoney(order.profit)}</strong>
+                                            <span>Lợi nhuận</span>
+                                        </div>
+
+                                        <div className={styles.statusCell}>
+                                            <span className={`${styles.status} ${styles[currentStatus.className]}`}>
+                                                <StatusIcon size={14} />
+                                                {currentStatus.label}
+                                            </span>
+                                        </div>
+
+                                        <div className={styles.rowArrow}>
+                                            <ChevronRight size={18} />
+                                        </div>
+                                    </button>
+                                );
+                            })
+                        ) : (
+                            <div className={styles.emptyState}>
+                                <div className={styles.emptyIcon}>
+                                    <Package size={25} />
+                                </div>
+                                <strong>Không tìm thấy đơn hàng</strong>
+                                <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
+                                <button type="button" onClick={resetFilters}>
+                                    Xóa bộ lọc
+                                </button>
+                            </div>
+                        )}
                     </div>
-                    <div className={styles.faqSection_right}>
-                        <div className={styles.faqSection_wrapper}>
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="300">
-                                <h4>Làm thế nào để tạo thiệp cưới online ?</h4>
-                                <p>
-                                    Bạn có thể tạo thiệp cưới online bằng cách chọn mẫu thiệp và tùy chỉnh nội dung và
-                                    hình ảnh theo ý muốn.
-                                </p>
-                            </div>
 
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="500">
-                                <h4>Làm thế nào để gửi thiệp cưới online ?</h4>
-                                <p>
-                                    Sau khi tạo thiệp, bạn có thể vào phần <strong>Hồ sơ</strong> xem danh sách khách
-                                    mời của mẫu đã tạo trước đó.
-                                </p>
-                            </div>
-
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="700">
-                                <h4>Có những mẫu thiệp cưới nào để lựa chọn?</h4>
-                                <p>
-                                    Có nhiều mẫu thiệp cưới đẹp và đa dạng để bạn lựa chọn, từ thiệp truyền thống đến
-                                    thiệp hiện đại.
-                                </p>
-                            </div>
-
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="900">
-                                <h4>Tôi có thể tùy chỉnh nội dung và hình ảnh trên thiệp không ?</h4>
-                                <p>
-                                    Đúng vậy, bạn có thể tùy chỉnh nội dung và hình ảnh, thậm chí là địa điểm tổ chức
-                                    trên thiệp theo ý muốn để tạo nên một thiệp cưới độc đáo.
-                                </p>
-                            </div>
-
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="1100">
-                                <h4>Tôi có thể in thiệp cưới điện tử không?</h4>
-                                <p>
-                                    Thiệp cưới điện tử thường được gửi qua email hoặc chia sẻ trực tuyến, nên không cần
-                                    in thiệp.
-                                </p>
-                            </div>
-
-                            <div className={styles.faqSection_box__item} data-aos="fade-left" data-aos-delay="1100">
-                                <h4>Tiền mừng sẽ được rút từ hệ thống hay được đưa thẳng vào Ngân Hàng cá nhân</h4>
-                                <p>
-                                    Khi tạo tạo QR nhận mừng Hỷ, tiền sẽ thông qua QR đến trực tiếp tài khoản của{' '}
-                                    <strong>Chú Rể</strong> hoặc <strong>Cô Dâu</strong> khi khách mời quét QR.
-                                </p>
-                                <p>Hệ thống không nhận hay giữ bất cứ tiền liên quan từ phía khách hàng.</p>
-                            </div>
-                        </div>
+                    <div className={styles.listFooter}>
+                        <span>
+                            Đang hiển thị <strong>{filteredOrders.length}</strong> / {orders.length} đơn hàng
+                        </span>
+                        <span>Sắp xếp: Ngày đặt mới nhất</span>
                     </div>
                 </div>
 
-                <div className={styles.control_right}>
-                    <div className={styles.wrapper_center}>
-                        <GeminiButton onClick={openReply} />
-                        <SupportError isSupportOpen={isSupportOpen} toggleSupportPopup={toggleSupportPopup} />
-                    </div>
-                </div>
-
-                {isReplyVisible && <GeminiReply onClose={closeReply} />}
+                <footer className={styles.footer}>
+                    <span>ORDER MANAGEMENT</span>
+                    <span>Quản lý kinh doanh · 2026</span>
+                </footer>
             </div>
-            {selectedProduct && <Popup product={selectedProduct} onClose={handleClosePopup} />}
+
+            {/* DRAWER */}
+            {selectedOrder && (
+                <div
+                    className={`${styles.drawerBackdrop} ${drawerVisible ? styles.backdropVisible : ''}`}
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            closeDetails();
+                        }
+                    }}
+                >
+                    <aside
+                        className={`${styles.drawer} ${drawerVisible ? styles.drawerVisible : ''}`}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Chi tiết đơn hàng"
+                    >
+                        <div className={styles.drawerHeader}>
+                            <div>
+                                <span className={styles.sectionEyebrow}>ORDER DETAILS</span>
+                                <h2>Chi tiết đơn hàng</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className={styles.closeButton}
+                                onClick={closeDetails}
+                                aria-label="Đóng chi tiết"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className={styles.drawerContent}>
+                            <div className={styles.detailIdentity}>
+                                <div className={styles.detailAvatar}>{selectedOrder.customer.charAt(0)}</div>
+
+                                <div className={styles.detailCustomer}>
+                                    <h3>{selectedOrder.customer}</h3>
+                                    <span>{selectedOrder.id}</span>
+                                </div>
+
+                                <span
+                                    className={`${styles.status} ${styles[getCurrentStatus(selectedOrder).className]}`}
+                                >
+                                    {getCurrentStatus(selectedOrder).label}
+                                </span>
+                            </div>
+
+                            <div className={styles.detailDate}>
+                                <CalendarDays size={17} />
+                                <span>Ngày đặt hàng</span>
+                                <strong>{selectedOrder.date}</strong>
+                            </div>
+
+                            <div className={styles.detailSection}>
+                                <div className={styles.detailSectionHeading}>
+                                    <span>01</span>
+                                    <h4>Tiến trình đơn hàng</h4>
+                                </div>
+
+                                {selectedOrder.status === 'out-of-stock' ? (
+                                    <div className={styles.outOfStockTimeline}>
+                                        <div className={styles.outOfStockIcon}>
+                                            <CircleAlert size={22} />
+                                        </div>
+
+                                        <div>
+                                            <strong>Sản phẩm đang hết hàng</strong>
+                                            <p>
+                                                Đơn hàng chưa được đặt. Tiến trình sẽ bắt đầu khi sản phẩm có hàng và
+                                                đơn được xác nhận.
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className={styles.timeline}>
+                                        {timelineSteps.map((step, index) => {
+                                            const state = getTimelineStepState(selectedOrder, step.id);
+                                            const StepIcon = step.icon;
+
+                                            return (
+                                                <div
+                                                    className={`${styles.timelineItem} ${styles[`timeline${state.charAt(0).toUpperCase()}${state.slice(1)}`]}`}
+                                                    key={step.id}
+                                                >
+                                                    <div className={styles.timelineTrack}>
+                                                        <div className={styles.timelineNode}>
+                                                            {state === 'completed' ? (
+                                                                <Check size={16} strokeWidth={2.5} />
+                                                            ) : (
+                                                                <StepIcon size={16} />
+                                                            )}
+                                                        </div>
+
+                                                        {index < timelineSteps.length - 1 && (
+                                                            <div className={styles.timelineLine} />
+                                                        )}
+                                                    </div>
+
+                                                    <div className={styles.timelineContent}>
+                                                        <div className={styles.timelineTitleRow}>
+                                                            <strong>{step.title}</strong>
+
+                                                            {state === 'completed' && (
+                                                                <span className={styles.timelineTag}>Hoàn thành</span>
+                                                            )}
+
+                                                            {state === 'current' && (
+                                                                <span className={styles.timelineCurrentTag}>
+                                                                    Hiện tại
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        <p>{step.description}</p>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className={styles.detailSection}>
+                                <div className={styles.detailSectionHeading}>
+                                    <span>02</span>
+                                    <h4>Thông tin sản phẩm</h4>
+                                </div>
+
+                                <div className={styles.productCard}>
+                                    <div className={styles.productIcon}>
+                                        <Package size={23} />
+                                    </div>
+
+                                    <div>
+                                        <strong>{selectedOrder.product}</strong>
+                                        <span>Sản phẩm đặt hàng</span>
+                                    </div>
+
+                                    <span className={styles.productQuantity}>
+                                        {formatQuantity(selectedOrder.quantity)} gói
+                                    </span>
+                                </div>
+
+                                <div className={styles.detailDataGrid}>
+                                    <div>
+                                        <span>Số lượng</span>
+                                        <strong>{formatQuantity(selectedOrder.quantity)} gói</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Đơn giá</span>
+                                        <strong>{formatMoney(selectedOrder.sellingPrice)}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={styles.detailSection}>
+                                <div className={styles.detailSectionHeading}>
+                                    <span>03</span>
+                                    <h4>Chi tiết chênh lệch</h4>
+                                </div>
+
+                                <div className={styles.calculationCard}>
+                                    <div className={styles.calculationRow}>
+                                        <span>Số lượng chênh lệch</span>
+                                        <strong>{formatQuantity(selectedOrder.differenceQuantity)} gói</strong>
+                                    </div>
+
+                                    <div className={styles.calculationRow}>
+                                        <span>Giá chênh lệch</span>
+                                        <strong>{formatMoney(selectedOrder.differencePrice)}</strong>
+                                    </div>
+
+                                    <div className={styles.calculationDivider} />
+
+                                    <div className={styles.calculationRow}>
+                                        <span>Giá trị chênh lệch đã ghi nhận</span>
+                                        <strong>{formatMoney(selectedOrder.differenceRevenue)}</strong>
+                                    </div>
+                                </div>
+
+                                {selectedOrder.differenceQuantity * selectedOrder.differencePrice !==
+                                    selectedOrder.differenceRevenue && (
+                                    <div className={styles.warningBox}>
+                                        <CircleAlert size={17} />
+
+                                        <div>
+                                            <strong>Số liệu cần kiểm tra</strong>
+                                            <p>
+                                                {formatQuantity(selectedOrder.differenceQuantity)} gói ×{' '}
+                                                {formatMoney(selectedOrder.differencePrice)} ={' '}
+                                                {formatMoney(
+                                                    selectedOrder.differenceQuantity * selectedOrder.differencePrice
+                                                )}
+                                                , khác với giá trị chênh lệch đã nhập (
+                                                {formatMoney(selectedOrder.differenceRevenue)}).
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className={styles.detailSection}>
+                                <div className={styles.detailSectionHeading}>
+                                    <span>04</span>
+                                    <h4>Tổng kết tài chính</h4>
+                                </div>
+
+                                <div className={styles.financeCard}>
+                                    <div className={styles.financeRow}>
+                                        <span>Giá trị đơn hàng</span>
+                                        <strong>{formatMoney(selectedOrder.revenue)}</strong>
+                                    </div>
+
+                                    <div className={styles.financeRow}>
+                                        <span>Giá trị chênh lệch</span>
+                                        <strong>{formatMoney(selectedOrder.differenceRevenue)}</strong>
+                                    </div>
+
+                                    <div className={styles.financeDivider} />
+
+                                    <div className={styles.profitSummary}>
+                                        <span>Lợi nhuận</span>
+                                        <strong>+{formatMoney(selectedOrder.profit)}</strong>
+                                        <small>
+                                            {selectedOrder.status === 'out-of-stock'
+                                                ? 'Lợi nhuận dự kiến · Chưa đặt hàng'
+                                                : 'Lợi nhuận theo số liệu đã nhập'}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {selectedOrder.note && (
+                                <div className={styles.noteBox}>
+                                    <span>GHI CHÚ</span>
+                                    <p>{selectedOrder.note}</p>
+                                </div>
+                            )}
+                        </div>
+                    </aside>
+                </div>
+            )}
         </main>
     );
-};
-
-export default Home;
+}
