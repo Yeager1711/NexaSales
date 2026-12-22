@@ -18,7 +18,8 @@ import {
 import styles from './styles/home.module.scss';
 
 type Product = 'Pandan USA' | 'Wofara 300WG' | 'Rầy xanh';
-type OrderStatus = 'ordered' | 'shipping' | 'received' | 'delivered' | 'out-of-stock';
+type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
+
 type PaymentStatus = 'pending' | 'paid';
 
 interface Order {
@@ -126,7 +127,7 @@ const orders: Order[] = [
         revenue: 1600000,
         differenceRevenue: 1250000,
         profit: 350000,
-        status: 'delivered',
+        status: 'completed',
         paymentStatus: 'paid',
     },
     {
@@ -141,7 +142,7 @@ const orders: Order[] = [
         revenue: 2800000,
         differenceRevenue: 2500000,
         profit: 300000,
-        status: 'delivered',
+        status: 'completed',
         paymentStatus: 'paid',
     },
     {
@@ -216,7 +217,7 @@ const orders: Order[] = [
         revenue: 5600000,
         differenceRevenue: 4800000,
         profit: 800000,
-        status: 'delivered',
+        status: 'completed',
         paymentStatus: 'paid',
     },
     {
@@ -231,9 +232,9 @@ const orders: Order[] = [
         revenue: 5600000,
         differenceRevenue: 4800000,
         profit: 800000,
-        status: 'delivered',
+        status: 'distributed',
         paymentStatus: 'pending',
-        note: 'Đã giao hàng. Đang chờ nhận thanh toán hoa hồng.',
+        note: 'Đã phân phối hàng cho nông dân. Đang chờ thu tiền.',
     },
     {
         id: 'DH-009',
@@ -247,9 +248,9 @@ const orders: Order[] = [
         revenue: 5600000,
         differenceRevenue: 4800000,
         profit: 800000,
-        status: 'shipping',
-        paymentStatus: 'pending',
-        note: 'Đơn hàng đang trong quá trình vận chuyển.',
+        status: 'received',
+        status: 'completed',
+        note: 'Đơn vị cung cấp đang vận chuyển hàng đến bạn.',
     },
     {
         id: 'DH-010',
@@ -263,9 +264,9 @@ const orders: Order[] = [
         revenue: 4800000,
         differenceRevenue: 4180000,
         profit: 620000,
-        status: 'delivered',
+        status: 'distributed',
         paymentStatus: 'pending',
-        note: 'Đã giao hàng. Đang chờ nhận thanh toán hoa hồng.',
+        note: 'Đã phân phối hàng cho nông dân. Đang chờ thu tiền.',
     },
     {
         id: 'DH-011',
@@ -279,9 +280,9 @@ const orders: Order[] = [
         revenue: 5600000,
         differenceRevenue: 4600000,
         profit: 1000000,
-        status: 'ordered',
+        status: 'received',
         paymentStatus: 'pending',
-        note: 'Đơn hàng đã được đặt, đang chờ xử lý.',
+        note: 'Đơn hàng đã được đặt với đơn vị cung cấp.',
     },
     {
         id: 'DH-012',
@@ -309,7 +310,7 @@ const statusInfo: Record<
     }
 > = {
     ordered: {
-        label: 'Đã đặt',
+        label: 'Đã đặt hàng',
         className: 'ordered',
         icon: ShoppingBag,
     },
@@ -319,17 +320,22 @@ const statusInfo: Record<
         icon: Package,
     },
     received: {
-        label: 'Đã nhận',
+        label: 'Đã nhập hàng',
         className: 'received',
         icon: CheckCircle2,
     },
-    delivered: {
-        label: 'Đã giao',
+    distributed: {
+        label: 'Đã phân phối',
+        className: 'received',
+        icon: Check,
+    },
+    completed: {
+        label: 'Hoàn tất',
         className: 'delivered',
         icon: CheckCircle2,
     },
     'out-of-stock': {
-        label: 'Đang hết hàng',
+        label: 'Hết hàng',
         className: 'outOfStock',
         icon: CircleAlert,
     },
@@ -344,12 +350,12 @@ const paymentStatusInfo: Record<
     }
 > = {
     pending: {
-        label: 'Chờ nhận thanh toán',
+        label: 'Chưa thu tiền',
         className: 'paymentPending',
         icon: Clock3,
     },
     paid: {
-        label: 'Đã thanh toán',
+        label: 'Đã thu tiền',
         className: 'paymentPaid',
         icon: CheckCircle2,
     },
@@ -359,36 +365,36 @@ const timelineSteps: TimelineStep[] = [
     {
         id: 'ordered',
         title: 'Đã đặt hàng',
-        description: 'Đơn hàng đã được xác nhận.',
+        description: 'Đơn hàng đã được đặt với đơn vị cung cấp.',
         icon: ShoppingBag,
     },
     {
         id: 'shipping',
         title: 'Đang vận chuyển',
-        description: 'Sản phẩm đang được chuyển đến khách hàng.',
+        description: 'Đơn vị cung cấp đang vận chuyển hàng đến bạn.',
         icon: Package,
     },
     {
         id: 'received',
-        title: 'Đã nhận hàng',
-        description: 'Khách hàng đã nhận được sản phẩm.',
+        title: 'Đã nhập hàng',
+        description: 'Bạn đã nhận hàng từ đơn vị cung cấp.',
         icon: CheckCircle2,
     },
     {
-        id: 'delivered',
-        title: 'Đã giao hàng',
-        description: 'Quá trình giao hàng đã hoàn tất.',
+        id: 'distributed',
+        title: 'Đã phân phối',
+        description: 'Bạn đã giao hàng đến nông dân.',
         icon: Check,
     },
     {
-        id: 'payment',
-        title: 'Nhận thanh toán hoa hồng',
-        description: 'Hoàn tất thanh toán đơn hàng.',
+        id: 'completed',
+        title: 'Hoàn tất',
+        description: 'Đã phân phối hàng và thu đủ tiền từ nông dân.',
         icon: CheckCircle2,
     },
 ];
 
-const statusOrder: OrderStatus[] = ['ordered', 'shipping', 'received', 'delivered'];
+const statusOrder: OrderStatus[] = ['ordered', 'shipping', 'received', 'distributed', 'completed'];
 
 const productOptions: SelectOption[] = [
     { value: 'all', label: 'Tất cả mặt hàng' },
@@ -399,17 +405,18 @@ const productOptions: SelectOption[] = [
 
 const statusOptions: SelectOption[] = [
     { value: 'all', label: 'Tất cả trạng thái' },
-    { value: 'ordered', label: 'Đã đặt' },
+    { value: 'ordered', label: 'Đã đặt hàng' },
     { value: 'shipping', label: 'Đang vận chuyển' },
-    { value: 'received', label: 'Đã nhận' },
-    { value: 'delivered', label: 'Đã giao' },
-    { value: 'out-of-stock', label: 'Đang hết hàng' },
+    { value: 'received', label: 'Đã nhập hàng' },
+    { value: 'distributed', label: 'Đã phân phối' },
+    { value: 'completed', label: 'Hoàn tất' },
+    { value: 'out-of-stock', label: 'Hết hàng' },
 ];
 
 const paymentOptions: SelectOption[] = [
     { value: 'all', label: 'Tất cả thanh toán' },
-    { value: 'pending', label: 'Chờ nhận thanh toán' },
-    { value: 'paid', label: 'Đã thanh toán' },
+    { value: 'pending', label: 'Chưa thu tiền' },
+    { value: 'paid', label: 'Đã thu tiền' },
 ];
 
 /* ===================== HELPERS ===================== */
@@ -437,14 +444,6 @@ const parseOrderDate = (date: string): number => {
 };
 
 function getCurrentStatus(order: Order) {
-    if (order.status === 'out-of-stock') {
-        return statusInfo['out-of-stock'];
-    }
-
-    if (order.status === 'delivered' && order.paymentStatus) {
-        return paymentStatusInfo[order.paymentStatus];
-    }
-
     return statusInfo[order.status];
 }
 
@@ -453,12 +452,8 @@ function getTimelineStepState(order: Order, stepId: string) {
         return 'upcoming';
     }
 
-    if (stepId === 'payment') {
-        if (order.status !== 'delivered') {
-            return 'upcoming';
-        }
-
-        return order.paymentStatus === 'paid' ? 'completed' : 'current';
+    if (order.status === 'completed') {
+        return 'completed';
     }
 
     const currentIndex = statusOrder.indexOf(order.status);
@@ -505,13 +500,17 @@ export default function OrderManagement() {
 
     const totals = useMemo(() => {
         const confirmedOrders = orders.filter((order) => order.status !== 'out-of-stock');
-        const deliveredOrders = confirmedOrders.filter((order) => order.status === 'delivered');
-        const unpaidOrders = deliveredOrders.filter((order) => order.paymentStatus === 'pending');
+        const distributedOrders = confirmedOrders.filter(
+            (order) => order.status === 'distributed' || order.status === 'completed'
+        );
+        const unpaidOrders = distributedOrders.filter(
+            (order) => order.status === 'distributed' && order.paymentStatus === 'pending'
+        );
         const expectedOrders = orders.filter((order) => order.status === 'out-of-stock');
 
         return {
             totalOrders: confirmedOrders.length,
-            delivered: deliveredOrders.length,
+            distributed: distributedOrders.length,
             revenue: confirmedOrders.reduce((sum, order) => sum + order.revenue, 0),
             profit: confirmedOrders.reduce((sum, order) => sum + order.profit, 0),
             expectedProfit: expectedOrders.reduce((sum, order) => sum + order.profit, 0),
@@ -573,7 +572,7 @@ export default function OrderManagement() {
                                 QUẢN LÝ <span>/</span> KINH DOANH
                             </div>
                             <h1>Đơn đặt hàng</h1>
-                            <p>Theo dõi đơn hàng, vận chuyển và thanh toán.</p>
+                            <p>Theo dõi đặt hàng, nhập hàng và phân phối.</p>
                         </div>
                     </div>
 
@@ -638,7 +637,7 @@ export default function OrderManagement() {
                             </div>
                             <div className={styles.statBottom}>
                                 <span>
-                                    {totals.delivered} đã giao · {totals.unpaidCount} chờ thanh toán
+                                    {totals.distributed} đã phân phối · {totals.unpaidCount} chưa thu tiền
                                 </span>
                             </div>
                         </article>
@@ -664,7 +663,7 @@ export default function OrderManagement() {
                         <div>
                             <span className={styles.sectionEyebrow}>ORDER MANAGEMENT</span>
                             <h2>Danh sách đơn hàng</h2>
-                            <p>Quản lý đơn đặt, tình trạng giao hàng và thanh toán.</p>
+                            <p>Theo dõi nhập hàng, phân phối và thu tiền.</p>
                         </div>
 
                         <div className={styles.orderCount}>
@@ -720,7 +719,7 @@ export default function OrderManagement() {
                             <span>SỐ LƯỢNG</span>
                             <span>DOANH THU</span>
                             <span>LỢI NHUẬN</span>
-                            <span>TRẠNG THÁI HIỆN TẠI</span>
+                            <span>TRẠNG THÁI ĐƠN HÀNG</span>
                             <span />
                         </div>
 
@@ -865,7 +864,7 @@ export default function OrderManagement() {
                             <div className={styles.detailSection}>
                                 <div className={styles.detailSectionHeading}>
                                     <span>01</span>
-                                    <h4>Tiến trình đơn hàng</h4>
+                                    <h4>Tiến trình xử lý</h4>
                                 </div>
 
                                 {selectedOrder.status === 'out-of-stock' ? (
@@ -931,9 +930,47 @@ export default function OrderManagement() {
                                 )}
                             </div>
 
+                            {selectedOrder.status !== 'out-of-stock' && (
+                                <div className={styles.detailSection}>
+                                    <div className={styles.detailSectionHeading}>
+                                        <span>02</span>
+                                        <h4>Tình trạng thu tiền</h4>
+                                    </div>
+
+                                    <div className={styles.financeCard}>
+                                        <div className={styles.financeRow}>
+                                            <span>Thanh toán từ nông dân</span>
+                                            <span
+                                                className={`${styles.status} ${styles[paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending'].className]}`}
+                                            >
+                                                {(() => {
+                                                    const PaymentIcon =
+                                                        paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending']
+                                                            .icon;
+                                                    return <PaymentIcon size={14} />;
+                                                })()}
+                                                {paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending'].label}
+                                            </span>
+                                        </div>
+                                        <div className={styles.financeRow}>
+                                            <span>Lợi nhuận chênh lệch</span>
+                                            <strong>{formatMoney(selectedOrder.profit)}</strong>
+                                        </div>
+                                        <div className={styles.financeDivider} />
+                                        <p>
+                                            {selectedOrder.paymentStatus === 'paid'
+                                                ? 'Đã thu đủ tiền từ nông dân. Khoản lợi nhuận chênh lệch đã hoàn tất.'
+                                                : selectedOrder.status === 'distributed'
+                                                  ? 'Hàng đã được phân phối. Khoản lợi nhuận chênh lệch sẽ được ghi nhận khi thu đủ tiền.'
+                                                  : 'Chưa đến bước thu tiền. Khoản lợi nhuận chênh lệch sẽ được ghi nhận khi hàng được phân phối và thu đủ tiền.'}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
                             <div className={styles.detailSection}>
                                 <div className={styles.detailSectionHeading}>
-                                    <span>02</span>
+                                    <span>03</span>
                                     <h4>Thông tin sản phẩm</h4>
                                 </div>
 
@@ -967,7 +1004,7 @@ export default function OrderManagement() {
 
                             <div className={styles.detailSection}>
                                 <div className={styles.detailSectionHeading}>
-                                    <span>03</span>
+                                    <span>04</span>
                                     <h4>Chi tiết chênh lệch</h4>
                                 </div>
 
@@ -1013,7 +1050,7 @@ export default function OrderManagement() {
 
                             <div className={styles.detailSection}>
                                 <div className={styles.detailSectionHeading}>
-                                    <span>04</span>
+                                    <span>05</span>
                                     <h4>Tổng kết tài chính</h4>
                                 </div>
 
@@ -1036,7 +1073,9 @@ export default function OrderManagement() {
                                         <small>
                                             {selectedOrder.status === 'out-of-stock'
                                                 ? 'Lợi nhuận dự kiến · Chưa đặt hàng'
-                                                : 'Lợi nhuận theo số liệu đã nhập'}
+                                                : selectedOrder.paymentStatus === 'paid'
+                                                  ? 'Lợi nhuận đã thu'
+                                                  : 'Lợi nhuận dự kiến · Chưa thu tiền'}
                                         </small>
                                     </div>
                                 </div>
