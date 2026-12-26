@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     CalendarDays,
     Check,
@@ -9,17 +9,24 @@ import {
     ChevronRight,
     CircleAlert,
     Clock3,
+    LogOut,
     Package,
+    Plus,
     Search,
     ShoppingBag,
     TrendingUp,
+    UserRound,
     X,
 } from 'lucide-react';
+import { showToastError } from 'app/Ultils/toast';
 import styles from './styles/home.module.scss';
+import LoginPopup from './v2/login/Login';
+import { useApi, type UserProfile, type Order as ApiOrder } from './lib/apiContext/apiContext';
+import CreateCategoryPopup from './popup/CreateCategory_Popup/CreateCategoryPopup';
+import CreateOrderPopup from './popup/CreateOrder_Popup/CreateOrderPopup';
 
-type Product = 'Pandan USA' | 'Wofara 300WG' | 'Rầy xanh';
+type Product = string;
 type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
-
 type PaymentStatus = 'pending' | 'paid';
 
 interface Order {
@@ -52,6 +59,7 @@ type SelectOption = {
 };
 
 /* ===================== CUSTOM SELECT ===================== */
+
 function CustomSelect({
     value,
     onChange,
@@ -74,6 +82,7 @@ function CustomSelect({
                 setOpen(false);
             }
         };
+
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
@@ -113,193 +122,6 @@ function CustomSelect({
 }
 
 /* ===================== DATA ===================== */
-
-const orders: Order[] = [
-    {
-        id: 'DH-001',
-        customer: 'Chị 4',
-        date: '21/11/2026',
-        product: 'Pandan USA',
-        quantity: 50,
-        sellingPrice: 32000,
-        differenceQuantity: 50,
-        differencePrice: 25000,
-        revenue: 1600000,
-        differenceRevenue: 1250000,
-        profit: 350000,
-        status: 'completed',
-        paymentStatus: 'paid',
-    },
-    {
-        id: 'DH-002',
-        customer: 'Chị Châu',
-        date: '05/12/2026',
-        product: 'Pandan USA',
-        quantity: 100,
-        sellingPrice: 28000,
-        differenceQuantity: 100,
-        differencePrice: 25000,
-        revenue: 2800000,
-        differenceRevenue: 2500000,
-        profit: 300000,
-        status: 'completed',
-        paymentStatus: 'paid',
-    },
-    {
-        id: 'DH-003',
-        customer: 'Đơn số lượng lớn Panda',
-        date: '06/12/2026',
-        product: 'Pandan USA',
-        quantity: 800,
-        sellingPrice: 28000,
-        differenceQuantity: 800,
-        differencePrice: 25000,
-        revenue: 22400000,
-        differenceRevenue: 20000000,
-        profit: 2400000,
-        status: 'out-of-stock',
-        note: 'Sản phẩm hiện đang hết hàng. Đơn hàng chưa được đặt.',
-    },
-    {
-        id: 'DH-004',
-        customer: 'Chị 4 Ân',
-        date: '07/12/2026',
-        product: 'Pandan USA',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 25000,
-        revenue: 5600000,
-        differenceRevenue: 5000000,
-        profit: 600000,
-        status: 'out-of-stock',
-        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
-    },
-    {
-        id: 'DH-005',
-        customer: 'Chị 10 Công',
-        date: '07/12/2026',
-        product: 'Pandan USA',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 25000,
-        revenue: 5600000,
-        differenceRevenue: 5000000,
-        profit: 600000,
-        status: 'out-of-stock',
-        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
-    },
-    {
-        id: 'DH-006',
-        customer: 'Dì Út (Cai Lậy)',
-        date: '07/12/2026',
-        product: 'Pandan USA',
-        quantity: 100,
-        sellingPrice: 28000,
-        differenceQuantity: 100,
-        differencePrice: 25000,
-        revenue: 2800000,
-        differenceRevenue: 2500000,
-        profit: 300000,
-        status: 'out-of-stock',
-        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
-    },
-    {
-        id: 'DH-007',
-        customer: 'Cô Hồng',
-        date: '13/12/2026',
-        product: 'Wofara 300WG',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 24000,
-        revenue: 5600000,
-        differenceRevenue: 4800000,
-        profit: 800000,
-        status: 'completed',
-        paymentStatus: 'paid',
-    },
-    {
-        id: 'DH-008',
-        customer: 'Chị 2 Đực',
-        date: '17/12/2026',
-        product: 'Wofara 300WG',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 24000,
-        revenue: 5600000,
-        differenceRevenue: 4800000,
-        profit: 800000,
-        status: 'distributed',
-        paymentStatus: 'pending',
-        note: 'Đã phân phối hàng cho nông dân. Đang chờ thu tiền.',
-    },
-    {
-        id: 'DH-009',
-        customer: 'Dì 8',
-        date: '19/12/2026',
-        product: 'Wofara 300WG',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 24000,
-        revenue: 5600000,
-        differenceRevenue: 4800000,
-        profit: 800000,
-        status: 'received',
-        status: 'completed',
-        note: 'Đơn vị cung cấp đang vận chuyển hàng đến bạn.',
-    },
-    {
-        id: 'DH-010',
-        customer: 'Khách hàng Rầy xanh',
-        date: '19/12/2026',
-        product: 'Rầy xanh',
-        quantity: 200,
-        sellingPrice: 24000,
-        differenceQuantity: 200,
-        differencePrice: 20900,
-        revenue: 4800000,
-        differenceRevenue: 4180000,
-        profit: 620000,
-        status: 'distributed',
-        paymentStatus: 'pending',
-        note: 'Đã phân phối hàng cho nông dân. Đang chờ thu tiền.',
-    },
-    {
-        id: 'DH-011',
-        customer: 'Chị Thảo',
-        date: '20/12/2026',
-        product: 'Wofara 300WG',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 23000,
-        revenue: 5600000,
-        differenceRevenue: 4600000,
-        profit: 1000000,
-        status: 'received',
-        paymentStatus: 'pending',
-        note: 'Đơn hàng đã được đặt với đơn vị cung cấp.',
-    },
-    {
-        id: 'DH-012',
-        customer: 'Chị Thảo',
-        date: '20/12/2026',
-        product: 'Pandan USA',
-        quantity: 200,
-        sellingPrice: 28000,
-        differenceQuantity: 200,
-        differencePrice: 25000,
-        revenue: 5600000,
-        differenceRevenue: 5000000,
-        profit: 600000,
-        status: 'out-of-stock',
-        note: 'Sản phẩm Pandan USA hiện đang hết hàng. Đơn hàng chưa được đặt.',
-    },
-];
 
 const statusInfo: Record<
     OrderStatus,
@@ -396,13 +218,6 @@ const timelineSteps: TimelineStep[] = [
 
 const statusOrder: OrderStatus[] = ['ordered', 'shipping', 'received', 'distributed', 'completed'];
 
-const productOptions: SelectOption[] = [
-    { value: 'all', label: 'Tất cả mặt hàng' },
-    { value: 'Pandan USA', label: 'Pandan USA' },
-    { value: 'Wofara 300WG', label: 'Wofara 300WG' },
-    { value: 'Rầy xanh', label: 'Rầy xanh' },
-];
-
 const statusOptions: SelectOption[] = [
     { value: 'all', label: 'Tất cả trạng thái' },
     { value: 'ordered', label: 'Đã đặt hàng' },
@@ -420,6 +235,23 @@ const paymentOptions: SelectOption[] = [
 ];
 
 /* ===================== HELPERS ===================== */
+
+const formatAccountDate = (date?: string | null) => {
+    if (!date) return 'Chưa có thông tin';
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return 'Chưa có thông tin';
+    }
+
+    return new Intl.DateTimeFormat('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    }).format(parsedDate);
+};
+
 const formatMoney = (value: number) => new Intl.NumberFormat('vi-VN').format(value) + 'đ';
 
 const formatCompactMoney = (value: number) => {
@@ -443,8 +275,57 @@ const parseOrderDate = (date: string): number => {
     return new Date(year, month - 1, day).getTime();
 };
 
+const formatOrderDate = (date: string | Date) => {
+    const value = String(date).slice(0, 10);
+    const parsedDate = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return 'Chưa có thông tin';
+    }
+
+    return new Intl.DateTimeFormat('vi-VN').format(parsedDate);
+};
+
+const mapApiOrder = (apiOrder: ApiOrder): Order => {
+    const quantity = Number(apiOrder.quantity) || 0;
+    const costPrice = Number(apiOrder.cost_price) || 0;
+    const sellingPrice = Number(apiOrder.selling_price) || 0;
+    const revenue = Number(apiOrder.total_revenue) || 0;
+    const profit = Number(apiOrder.profit) || 0;
+
+    const validStatuses: OrderStatus[] = [
+        'ordered',
+        'shipping',
+        'received',
+        'distributed',
+        'completed',
+        'out-of-stock',
+    ];
+
+    const status = validStatuses.includes(apiOrder.order_status as OrderStatus)
+        ? (apiOrder.order_status as OrderStatus)
+        : 'ordered';
+
+    return {
+        id: apiOrder.order_code,
+        customer: apiOrder.customer?.customer_name || 'Khách hàng',
+        date: formatOrderDate(apiOrder.order_date),
+        product: apiOrder.category?.category_name || 'Chưa xác định',
+        quantity,
+        sellingPrice,
+        differenceQuantity: quantity,
+        differencePrice: sellingPrice - costPrice,
+        revenue,
+        differenceRevenue: profit,
+        profit,
+        status,
+        paymentStatus: apiOrder.payment_status === 'paid' ? 'paid' : 'pending',
+        note: apiOrder.note || undefined,
+    };
+};
+
 function getCurrentStatus(order: Order) {
-    return statusInfo[order.status];
+    return statusInfo[order.status] || statusInfo.ordered;
 }
 
 function getTimelineStepState(order: Order, stepId: string) {
@@ -471,7 +352,24 @@ function getTimelineStepState(order: Order, stepId: string) {
 }
 
 /* ===================== COMPONENT ===================== */
+
 export default function OrderManagement() {
+    const { accessToken, getUserProfile, logout, createCategory, getAllOrders } = useApi();
+
+    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+    const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+    const [showUserMenu, setShowUserMenu] = useState(false);
+    const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+
+    const [isCategoryPopupOpen, setIsCategoryPopupOpen] = useState(false);
+    const [isOrderPopupOpen, setIsOrderPopupOpen] = useState(false);
+    const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+
+    const userMenuRef = useRef<HTMLDivElement>(null);
+
     const [selectedProduct, setSelectedProduct] = useState('all');
     const [selectedStatus, setSelectedStatus] = useState('all');
     const [selectedPayment, setSelectedPayment] = useState('all');
@@ -479,13 +377,167 @@ export default function OrderManagement() {
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [drawerVisible, setDrawerVisible] = useState(false);
 
+    const productOptions = useMemo<SelectOption[]>(() => {
+        const products = Array.from(
+            new Set(orders.map((order) => order.product).filter((product) => Boolean(product?.trim())))
+        );
+
+        return [
+            { value: 'all', label: 'Tất cả mặt hàng' },
+            ...products.map((product) => ({
+                value: product,
+                label: product,
+            })),
+        ];
+    }, [orders]);
+
+    /* ---------- LOAD USER ---------- */
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchUserProfile = async () => {
+            if (!accessToken) {
+                setUserProfile(null);
+                setIsLoadingProfile(false);
+                setShowUserMenu(false);
+                return;
+            }
+
+            setIsLoadingProfile(true);
+
+            try {
+                const profile = await getUserProfile();
+
+                if (isMounted) {
+                    setUserProfile(profile);
+                }
+            } catch {
+                if (isMounted) {
+                    setUserProfile(null);
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoadingProfile(false);
+                }
+            }
+        };
+
+        void fetchUserProfile();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [accessToken, getUserProfile]);
+
+    /* ---------- LOAD ORDERS ---------- */
+
+    const fetchOrders = useCallback(async () => {
+        if (!accessToken) {
+            setOrders([]);
+            setIsLoadingOrders(false);
+            return;
+        }
+
+        setIsLoadingOrders(true);
+
+        try {
+            const result = await getAllOrders();
+            setOrders(result.map(mapApiOrder));
+        } catch (error) {
+            console.error('[GET ALL ORDERS ERROR]', error);
+
+            showToastError(error instanceof Error ? error.message : 'Không thể tải danh sách đơn hàng');
+        } finally {
+            setIsLoadingOrders(false);
+        }
+    }, [accessToken, getAllOrders]);
+
+    useEffect(() => {
+        void fetchOrders();
+    }, [fetchOrders]);
+
+    /* ---------- USER MENU ---------- */
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+                setShowUserMenu(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
+    const handleLoginSuccess = (_token: string, _fullName: string) => {
+        setIsLoginOpen(false);
+    };
+
+    const handleLogout = () => {
+        logout();
+        setUserProfile(null);
+        setOrders([]);
+        setShowUserMenu(false);
+    };
+
+    /* ---------- CATEGORY ---------- */
+
+    const handleCreateCategory = async (data: { category_name: string; description?: string }) => {
+        if (!accessToken) {
+            setIsCategoryPopupOpen(false);
+            setIsLoginOpen(true);
+            return;
+        }
+
+        try {
+            setIsCreatingCategory(true);
+            await createCategory(data);
+            setIsCategoryPopupOpen(false);
+        } catch {
+        } finally {
+            setIsCreatingCategory(false);
+        }
+    };
+
+    /* ---------- ORDER ---------- */
+
+    const openCreateOrderPopup = () => {
+        if (!accessToken) {
+            setIsLoginOpen(true);
+            return;
+        }
+
+        setIsOrderPopupOpen(true);
+    };
+
+    const handleOrderCreated = (createdOrder: ApiOrder, productName: string) => {
+        const newOrder = mapApiOrder(createdOrder);
+
+        newOrder.product = productName || newOrder.product;
+
+        setOrders((current) => [newOrder, ...current.filter((order) => order.id !== newOrder.id)]);
+
+        setSelectedProduct('all');
+        setSelectedStatus('all');
+        setSelectedPayment('all');
+        setSearch('');
+    };
+
+    /* ---------- FILTER / LIST ---------- */
+
     const filteredOrders = useMemo(() => {
         const keyword = search.trim().toLowerCase();
 
         return orders
             .filter((order) => {
                 const matchesProduct = selectedProduct === 'all' || order.product === selectedProduct;
+
                 const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
+
                 const matchesPayment = selectedPayment === 'all' || order.paymentStatus === selectedPayment;
 
                 const matchesSearch =
@@ -496,16 +548,19 @@ export default function OrderManagement() {
                 return matchesProduct && matchesStatus && matchesPayment && matchesSearch;
             })
             .sort((a, b) => parseOrderDate(b.date) - parseOrderDate(a.date));
-    }, [selectedProduct, selectedStatus, selectedPayment, search]);
+    }, [orders, selectedProduct, selectedStatus, selectedPayment, search]);
 
     const totals = useMemo(() => {
         const confirmedOrders = orders.filter((order) => order.status !== 'out-of-stock');
+
         const distributedOrders = confirmedOrders.filter(
             (order) => order.status === 'distributed' || order.status === 'completed'
         );
+
         const unpaidOrders = distributedOrders.filter(
             (order) => order.status === 'distributed' && order.paymentStatus === 'pending'
         );
+
         const expectedOrders = orders.filter((order) => order.status === 'out-of-stock');
 
         return {
@@ -516,10 +571,13 @@ export default function OrderManagement() {
             expectedProfit: expectedOrders.reduce((sum, order) => sum + order.profit, 0),
             unpaidCount: unpaidOrders.length,
         };
-    }, []);
+    }, [orders]);
+
+    /* ---------- DRAWER ---------- */
 
     const openDetails = (order: Order) => {
         setSelectedOrder(order);
+
         requestAnimationFrame(() => {
             setDrawerVisible(true);
         });
@@ -527,6 +585,7 @@ export default function OrderManagement() {
 
     const closeDetails = () => {
         setDrawerVisible(false);
+
         window.setTimeout(() => {
             setSelectedOrder(null);
         }, 400);
@@ -560,7 +619,6 @@ export default function OrderManagement() {
     return (
         <main className={styles.page}>
             <div className={styles.container}>
-                {/* HEADER */}
                 <header className={styles.header}>
                     <div className={styles.headerLeft}>
                         <div className={styles.brandMark}>
@@ -576,13 +634,102 @@ export default function OrderManagement() {
                         </div>
                     </div>
 
-                    <div className={styles.headerDate}>
-                        <CalendarDays size={17} />
-                        <span>Tháng 12, 2026</span>
+                    <div className={styles.headerActions}>
+                        <div className={styles.headerDate}>
+                            <CalendarDays size={17} />
+                            <span>Tháng 12, 2026</span>
+                        </div>
+
+                        {accessToken ? (
+                            <div className={styles.accountMenu} ref={userMenuRef}>
+                                <button
+                                    type="button"
+                                    className={styles.userButton}
+                                    onClick={() => setShowUserMenu((prev) => !prev)}
+                                    aria-expanded={showUserMenu}
+                                >
+                                    <div className={styles.userAvatar}>
+                                        <UserRound size={17} />
+                                    </div>
+
+                                    <div className={styles.userInfo}>
+                                        <span className={styles.userName}>
+                                            {isLoadingProfile ? 'Đang tải...' : userProfile?.full_name || 'Chưa có tên'}
+                                        </span>
+
+                                        <span className={styles.userRole}>
+                                            {userProfile?.role?.role_name || 'Chưa xác định vai trò'}
+                                        </span>
+                                    </div>
+
+                                    <ChevronDown
+                                        size={15}
+                                        className={`${styles.userChevron} ${
+                                            showUserMenu ? styles.userChevronOpen : ''
+                                        }`}
+                                    />
+                                </button>
+
+                                {showUserMenu && (
+                                    <div className={styles.userDropdown}>
+                                        <div className={styles.userDropdownHeader}>
+                                            <div className={styles.userDropdownAvatar}>
+                                                <UserRound size={22} />
+                                            </div>
+
+                                            <div className={styles.userDropdownInfo}>
+                                                <strong>{userProfile?.full_name || 'Chưa có tên'}</strong>
+                                                <span>{userProfile?.email || 'Chưa có email'}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.userDropdownDivider} />
+
+                                        <div className={styles.accountDetail}>
+                                            <div className={styles.accountDetailItem}>
+                                                <span>Họ và tên</span>
+                                                <strong>{userProfile?.full_name || 'Chưa có thông tin'}</strong>
+                                            </div>
+
+                                            <div className={styles.accountDetailItem}>
+                                                <span>Email</span>
+                                                <strong>{userProfile?.email || 'Chưa có thông tin'}</strong>
+                                            </div>
+
+                                            <div className={styles.accountDetailItem}>
+                                                <span>Vai trò</span>
+                                                <strong>{userProfile?.role?.role_name || 'Chưa xác định'}</strong>
+                                            </div>
+
+                                            <div className={styles.accountDetailItem}>
+                                                <span>Ngày tạo tài khoản</span>
+                                                <strong>{formatAccountDate(userProfile?.created_at)}</strong>
+                                            </div>
+
+                                            <div className={styles.accountDetailItem}>
+                                                <span>Trạng thái</span>
+                                                <strong>{userProfile?.is_active ? 'Đang hoạt động' : 'Đã khóa'}</strong>
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.userDropdownDivider} />
+
+                                        <button type="button" className={styles.logoutButton} onClick={handleLogout}>
+                                            <LogOut size={17} />
+                                            <span>Đăng xuất</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <button type="button" className={styles.loginButton} onClick={() => setIsLoginOpen(true)}>
+                                <UserRound size={17} />
+                                <span>Đăng nhập</span>
+                            </button>
+                        )}
                     </div>
                 </header>
 
-                {/* OVERVIEW */}
                 <div className={styles.overview}>
                     <div className={styles.overviewHeading}>
                         <div>
@@ -657,7 +804,6 @@ export default function OrderManagement() {
                     </div>
                 </div>
 
-                {/* ORDER SECTION */}
                 <div className={styles.orderSection}>
                     <div className={styles.orderHeading}>
                         <div>
@@ -666,12 +812,34 @@ export default function OrderManagement() {
                             <p>Theo dõi nhập hàng, phân phối và thu tiền.</p>
                         </div>
 
-                        <div className={styles.orderCount}>
-                            <span>{filteredOrders.length.toString().padStart(2, '0')} ĐƠN HÀNG</span>
+                        <div className={styles.orderHeadingActions}>
+                            <div className={styles.orderCount}>
+                                <span>{filteredOrders.length.toString().padStart(2, '0')} ĐƠN HÀNG</span>
+                            </div>
+
+                            <button type="button" className={styles.addCategoryButton} onClick={openCreateOrderPopup}>
+                                <Plus size={17} strokeWidth={2} />
+                                <span>Tạo đơn hàng</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={styles.addCategoryButton}
+                                onClick={() => {
+                                    if (!accessToken) {
+                                        setIsLoginOpen(true);
+                                        return;
+                                    }
+
+                                    setIsCategoryPopupOpen(true);
+                                }}
+                            >
+                                <Plus size={17} strokeWidth={2} />
+                                <span>Thêm danh mục</span>
+                            </button>
                         </div>
                     </div>
 
-                    {/* TOOLBAR */}
                     <div className={styles.toolbar}>
                         <div className={styles.searchBox}>
                             <Search size={18} />
@@ -711,7 +879,6 @@ export default function OrderManagement() {
                         </div>
                     </div>
 
-                    {/* LIST */}
                     <div className={styles.orderList}>
                         <div className={styles.listHeader}>
                             <span>KHÁCH HÀNG</span>
@@ -723,7 +890,15 @@ export default function OrderManagement() {
                             <span />
                         </div>
 
-                        {filteredOrders.length > 0 ? (
+                        {isLoadingOrders ? (
+                            <div className={styles.emptyState}>
+                                <div className={styles.emptyIcon}>
+                                    <Package size={25} />
+                                </div>
+                                <strong>Đang tải đơn hàng...</strong>
+                                <p>Vui lòng chờ trong giây lát.</p>
+                            </div>
+                        ) : filteredOrders.length > 0 ? (
                             filteredOrders.map((order, index) => {
                                 const currentStatus = getCurrentStatus(order);
                                 const StatusIcon = currentStatus.icon;
@@ -734,7 +909,9 @@ export default function OrderManagement() {
                                         className={styles.orderRow}
                                         key={order.id}
                                         onClick={() => openDetails(order)}
-                                        style={{ animationDelay: `${index * 55}ms` }}
+                                        style={{
+                                            animationDelay: `${index * 55}ms`,
+                                        }}
                                     >
                                         <div className={styles.customerCell}>
                                             <div className={styles.customerAvatar}>{order.customer.charAt(0)}</div>
@@ -784,11 +961,19 @@ export default function OrderManagement() {
                                 <div className={styles.emptyIcon}>
                                     <Package size={25} />
                                 </div>
-                                <strong>Không tìm thấy đơn hàng</strong>
-                                <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.</p>
-                                <button type="button" onClick={resetFilters}>
-                                    Xóa bộ lọc
-                                </button>
+                                <strong>
+                                    {!accessToken ? 'Vui lòng đăng nhập để xem đơn hàng' : 'Không tìm thấy đơn hàng'}
+                                </strong>
+                                <p>
+                                    {!accessToken
+                                        ? 'Đăng nhập để tải danh sách đơn hàng từ hệ thống.'
+                                        : 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.'}
+                                </p>
+                                {accessToken && (
+                                    <button type="button" onClick={resetFilters}>
+                                        Xóa bộ lọc
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>
@@ -807,7 +992,23 @@ export default function OrderManagement() {
                 </footer>
             </div>
 
+            {/* POPUPS */}
+
+            <CreateOrderPopup
+                isOpen={isOrderPopupOpen}
+                onClose={() => setIsOrderPopupOpen(false)}
+                onCreated={handleOrderCreated}
+            />
+
+            <CreateCategoryPopup
+                isOpen={isCategoryPopupOpen}
+                isCreating={isCreatingCategory}
+                onClose={() => setIsCategoryPopupOpen(false)}
+                onSubmit={handleCreateCategory}
+            />
+
             {/* DRAWER */}
+
             {selectedOrder && (
                 <div
                     className={`${styles.drawerBackdrop} ${drawerVisible ? styles.backdropVisible : ''}`}
@@ -889,7 +1090,11 @@ export default function OrderManagement() {
 
                                             return (
                                                 <div
-                                                    className={`${styles.timelineItem} ${styles[`timeline${state.charAt(0).toUpperCase()}${state.slice(1)}`]}`}
+                                                    className={`${styles.timelineItem} ${
+                                                        styles[
+                                                            `timeline${state.charAt(0).toUpperCase()}${state.slice(1)}`
+                                                        ]
+                                                    }`}
                                                     key={step.id}
                                                 >
                                                     <div className={styles.timelineTrack}>
@@ -941,22 +1146,31 @@ export default function OrderManagement() {
                                         <div className={styles.financeRow}>
                                             <span>Thanh toán từ nông dân</span>
                                             <span
-                                                className={`${styles.status} ${styles[paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending'].className]}`}
+                                                className={`${styles.status} ${
+                                                    styles[
+                                                        paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending']
+                                                            .className
+                                                    ]
+                                                }`}
                                             >
                                                 {(() => {
                                                     const PaymentIcon =
                                                         paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending']
                                                             .icon;
+
                                                     return <PaymentIcon size={14} />;
                                                 })()}
                                                 {paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending'].label}
                                             </span>
                                         </div>
+
                                         <div className={styles.financeRow}>
                                             <span>Lợi nhuận chênh lệch</span>
                                             <strong>{formatMoney(selectedOrder.profit)}</strong>
                                         </div>
+
                                         <div className={styles.financeDivider} />
+
                                         <p>
                                             {selectedOrder.paymentStatus === 'paid'
                                                 ? 'Đã thu đủ tiền từ nông dân. Khoản lợi nhuận chênh lệch đã hoàn tất.'
@@ -1091,6 +1305,12 @@ export default function OrderManagement() {
                     </aside>
                 </div>
             )}
+
+            <LoginPopup
+                isOpen={isLoginOpen}
+                onClose={() => setIsLoginOpen(false)}
+                onLoginSuccess={handleLoginSuccess}
+            />
         </main>
     );
 }

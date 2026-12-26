@@ -1,0 +1,495 @@
+.categoryBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(25, 34, 29, 0.42);
+  backdrop-filter: blur(1.1rem);
+  animation: categoryBackdropIn 0.2s ease;
+}
+
+.categoryPopup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 76rem;
+  max-height: calc(100vh - 4rem);
+  overflow: hidden;
+  padding: 2.4rem 2.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 2rem;
+  background: #fffefa;
+  box-shadow: 0 2rem 6rem rgba(25, 34, 29, 0.2);
+  animation: categoryPopupIn 0.25s ease;
+}
+
+.categoryPopupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-shrink: 0;
+  margin-bottom: 2rem;
+}
+.categoryPopupHeader h2 {
+  margin: 0.6rem 0 0.5rem;
+  color: #202a26;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.05rem;
+}
+.categoryPopupHeader p {
+  margin: 0;
+  color: #7d8982;
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+
+.sectionEyebrow {
+  color: #7d8982;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.15rem;
+}
+
+.categoryCloseButton {
+  display: grid;
+  width: 3.8rem;
+  height: 3.8rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  background: transparent;
+  color: #7d8982;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.categoryCloseButton:hover:not(:disabled) {
+  border-color: #d7ded8;
+  background: #f4f5ef;
+  color: #202a26;
+}
+.categoryCloseButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.categoryForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.2rem 0.3rem 0.3rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd3cc transparent;
+}
+.categoryForm::-webkit-scrollbar {
+  width: 0.5rem;
+}
+.categoryForm::-webkit-scrollbar-thumb {
+  border-radius: 1rem;
+  background: #cbd3cc;
+}
+.categoryForm::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.categoryField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.categoryField label {
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.categoryField label span {
+  color: #c65b50;
+}
+.categoryField input,
+.categoryField textarea,
+.categoryField select {
+  width: 100%;
+  min-width: 0;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  outline: none;
+  background: #fff;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.categoryField input::-moz-placeholder, .categoryField textarea::-moz-placeholder, .categoryField select::-moz-placeholder {
+  color: #a5aea8;
+}
+.categoryField input::placeholder,
+.categoryField textarea::placeholder,
+.categoryField select::placeholder {
+  color: #a5aea8;
+}
+.categoryField input:focus,
+.categoryField textarea:focus,
+.categoryField select:focus {
+  border-color: #315f4c;
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.08);
+}
+.categoryField input:disabled,
+.categoryField textarea:disabled,
+.categoryField select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: #f4f5ef;
+}
+.categoryField textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.categoryField select {
+  cursor: pointer;
+}
+.categoryField small {
+  color: #7d8982;
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.categoryField:nth-child(1),
+.categoryField:nth-child(2),
+.categoryField:nth-child(5) {
+  grid-column: 1/-1;
+}
+
+.categoryHint {
+  color: #7d8982;
+  font-size: 1.2rem;
+}
+
+/* Quantity and money input */
+.moneyField {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.moneyField label {
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.moneyField label span {
+  color: #c65b50;
+}
+
+.moneyInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.moneyInputWrapper input {
+  width: 100%;
+  min-width: 0;
+  padding: 1.2rem 6rem 1.2rem 1.3rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  outline: none;
+  background: #fff;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.moneyInputWrapper input::-moz-placeholder {
+  color: #a5aea8;
+  font-weight: 400;
+}
+.moneyInputWrapper input::placeholder {
+  color: #a5aea8;
+  font-weight: 400;
+}
+.moneyInputWrapper input:focus {
+  border-color: #315f4c;
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.09);
+}
+.moneyInputWrapper input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: #f4f5ef;
+}
+
+.moneyUnit {
+  position: absolute;
+  right: 1.3rem;
+  color: #7d8982;
+  font-size: 1.15rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Suggestion dropdown */
+.inputSuggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.2rem;
+  margin-top: 0.3rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0.8rem 2rem rgba(32, 42, 38, 0.04);
+  animation: suggestionAppear 0.2s ease;
+}
+
+.suggestionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.suggestionHeading span:first-child {
+  color: #202a26;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.suggestionHeading span:last-child {
+  color: #7d8982;
+  font-size: 1.1rem;
+}
+
+.suggestionList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.suggestionItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 3.8rem;
+  padding: 0.8rem;
+  border: 1px solid #e8ece7;
+  border-radius: 0.9rem;
+  background: #f4f5ef;
+  color: #315f4c;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.suggestionItem span {
+  white-space: nowrap;
+}
+.suggestionItem svg {
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+.suggestionItem:hover {
+  border-color: rgba(49, 95, 76, 0.45);
+  background: rgba(49, 95, 76, 0.08);
+  transform: translateY(-1px);
+}
+.suggestionItem:hover svg {
+  opacity: 1;
+}
+.suggestionItem:active {
+  transform: scale(0.97);
+}
+.suggestionItem:focus-visible {
+  outline: 2px solid #315f4c;
+  outline-offset: 2px;
+}
+
+/* Error */
+.categoryError {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(198, 91, 80, 0.18);
+  border-radius: 0.9rem;
+  background: rgba(198, 91, 80, 0.06);
+  color: #b34e45;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.categoryError button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #315f4c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Footer */
+.categoryPopupFooter {
+  display: flex;
+  grid-column: 1/-1;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  margin-top: 0.3rem;
+  border-top: 1px solid #e8ece7;
+}
+
+.categoryCancelButton,
+.categorySubmitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.2rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.categoryCancelButton:disabled,
+.categorySubmitButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.categoryCancelButton {
+  border: 1px solid #e8ece7;
+  background: transparent;
+  color: #7d8982;
+}
+.categoryCancelButton:hover:not(:disabled) {
+  background: #f4f5ef;
+  color: #202a26;
+}
+
+.categorySubmitButton {
+  border: 1px solid #315f4c;
+  background: #315f4c;
+  color: #fffefa;
+}
+.categorySubmitButton:hover:not(:disabled) {
+  border-color: #244b3a;
+  background: #244b3a;
+  transform: translateY(-1px);
+}
+
+.categorySpinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: categorySpin 0.7s linear infinite;
+}
+
+/* Animations */
+@keyframes categoryBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes categoryPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes categorySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes suggestionAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Responsive */
+@media (max-width: 640px) {
+  .categoryBackdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+  .categoryPopup {
+    max-height: calc(100vh - 2rem);
+    padding: 2rem;
+    border-radius: 1.6rem;
+  }
+  .categoryPopupHeader {
+    margin-bottom: 1.8rem;
+  }
+  .categoryPopupHeader h2 {
+    font-size: 1.9rem;
+  }
+  .categoryForm {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .categoryField:nth-child(n) {
+    grid-column: 1;
+  }
+  .categoryPopupFooter {
+    flex-direction: column-reverse;
+  }
+  .categoryPopupFooter button {
+    width: 100%;
+  }
+  .suggestionList {
+    grid-template-columns: 1fr;
+  }
+  .suggestionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}
+@media (max-width: 380px) {
+  .categoryPopup {
+    padding: 1.5rem;
+  }
+  .categoryPopupHeader {
+    gap: 1rem;
+  }
+  .categoryPopupHeader h2 {
+    font-size: 1.7rem;
+  }
+  .suggestionItem {
+    justify-content: space-between;
+  }
+}/*# sourceMappingURL=Create_Order__Popup.module.css.map */

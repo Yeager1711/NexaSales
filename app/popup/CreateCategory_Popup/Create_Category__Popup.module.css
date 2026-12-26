@@ -1,0 +1,235 @@
+.categoryBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(25, 34, 29, 0.42);
+  backdrop-filter: blur(0.8rem);
+  -webkit-backdrop-filter: blur(0.8rem);
+  animation: categoryFadeIn 0.2s ease;
+}
+.categoryBackdrop .categoryPopup {
+  width: 100%;
+  max-width: 48rem;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  background: #fffefa;
+  border: 1px solid #e8ece7;
+  border-radius: 1.8rem;
+  box-shadow: 0 2rem 6rem rgba(25, 34, 29, 0.16);
+  animation: categoryPopupIn 0.25s ease;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2.6rem 2.8rem 2.2rem;
+  border-bottom: 1px solid #e8ece7;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader h2 {
+  margin: 0.8rem 0 0.6rem;
+  color: #202a26;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader p {
+  margin: 0;
+  color: #7d8982;
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader .sectionEyebrow {
+  color: #315f4c;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader .categoryCloseButton {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  color: #7d8982;
+  background: #f4f5ef;
+  border: 1px solid #e8ece7;
+  border-radius: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader .categoryCloseButton:hover:not(:disabled) {
+  color: #202a26;
+  background: #e8ece7;
+}
+.categoryBackdrop .categoryPopup .categoryPopupHeader .categoryCloseButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.categoryBackdrop .categoryPopup .categoryForm {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  padding: 2.6rem 2.8rem;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField label {
+  color: #202a26;
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField label span {
+  color: #c45d4d;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input,
+.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea {
+  width: 100%;
+  padding: 1.3rem 1.5rem;
+  color: #202a26;
+  background: #fffefa;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  outline: none;
+  font: inherit;
+  font-size: 1.4rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input::-moz-placeholder, .categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::-moz-placeholder {
+  color: #a5aea8;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input::placeholder,
+.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::placeholder {
+  color: #a5aea8;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input:focus,
+.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea:focus {
+  border-color: #315f4c;
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.1);
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input:disabled,
+.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea:disabled {
+  opacity: 0.6;
+  background: #f4f5ef;
+  cursor: not-allowed;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea {
+  min-height: 10rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .categoryHint {
+  color: #7d8982;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid #e8ece7;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categoryCancelButton,
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categorySubmitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.2rem;
+  padding: 0 1.8rem;
+  border-radius: 1rem;
+  font-size: 1.35rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categoryCancelButton:disabled,
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categorySubmitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categoryCancelButton {
+  color: #59665f;
+  background: #fffefa;
+  border: 1px solid #e8ece7;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categoryCancelButton:hover:not(:disabled) {
+  background: #f4f5ef;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categorySubmitButton {
+  color: #fffefa;
+  background: #315f4c;
+  border: 1px solid #315f4c;
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categorySubmitButton:hover:not(:disabled) {
+  background: #244b3a;
+  border-color: #244b3a;
+  transform: translateY(-1px);
+}
+.categoryBackdrop .categoryPopup .categoryPopupFooter .categorySubmitButton .categorySpinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fffefa;
+  border-radius: 50%;
+  animation: categorySpin 0.7s linear infinite;
+}
+
+@keyframes categoryFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes categoryPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes categorySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .categoryBackdrop {
+    align-items: flex-end;
+    padding: 1rem;
+  }
+  .categoryBackdrop .categoryPopup {
+    max-height: calc(100vh - 2rem);
+    border-radius: 1.6rem;
+  }
+  .categoryBackdrop .categoryPopup .categoryPopupHeader {
+    padding: 2rem;
+  }
+  .categoryBackdrop .categoryPopup .categoryPopupHeader h2 {
+    font-size: 1.8rem;
+  }
+  .categoryBackdrop .categoryPopup .categoryForm {
+    gap: 1.8rem;
+    padding: 2rem;
+  }
+  .categoryBackdrop .categoryPopup .categoryForm .categoryPopupFooter {
+    flex-direction: column-reverse;
+  }
+  .categoryBackdrop .categoryPopup .categoryForm .categoryPopupFooter button {
+    width: 100%;
+  }
+}/*# sourceMappingURL=Create_Category__Popup.module.css.map */

@@ -90,7 +90,7 @@ const LoginCenter: React.FC<LoginCenterProps> = ({ startAnimation, fullName, onF
                     >
                         <div className={styles.image_logo}>
                             <Image
-                                src="/images/logo.png"
+                                src="/images/359bc70a-8419-4ed6-802b-a43db165d79b.png"
                                 alt="Minto Logo"
                                 width={100}
                                 height={100}
@@ -99,7 +99,7 @@ const LoginCenter: React.FC<LoginCenterProps> = ({ startAnimation, fullName, onF
                         </div>
                         {expandFlow2 && (
                             <div className={`${styles.content} ${showContent ? styles.show : ''}`}>
-                                <p>Chào mừng bạn đến ⚡Minto</p>
+                                <p>Chào mừng bạn đến NexaSales</p>
                                 <h3>{fullName}</h3>
                             </div>
                         )}

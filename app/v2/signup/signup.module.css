@@ -1,186 +1,833 @@
-@charset "UTF-8";
-.loginPopupOverlay {
+.signupOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.4rem;
+  overflow-y: auto;
+  background: rgba(25, 34, 29, 0.48);
+  backdrop-filter: blur(1.2rem);
+  -webkit-backdrop-filter: blur(1.2rem);
+}
+
+.animateIn {
+  animation: overlayIn 0.3s ease both;
+}
+
+.animateOut {
+  animation: overlayOut 0.3s ease both;
+}
+
+.signupWindow {
+  --ink: #202a26;
+  --muted: #7d8982;
+  --line: #e8ece7;
+  --green: #315f4c;
+  --green-dark: #244b3a;
+  --cream: #f4f5ef;
+  --paper: #fffefa;
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  width: min(100%, 108rem);
+  min-height: 68rem;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 2.8rem;
+  background: var(--paper);
+  box-shadow: 0 3rem 8rem rgba(13, 27, 19, 0.2), 0 0.4rem 1.6rem rgba(13, 27, 19, 0.06);
+}
+
+.windowIn {
+  animation: windowIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.windowOut {
+  animation: windowOut 0.3s ease both;
+}
+
+.closeButton {
+  position: absolute;
+  top: 2.2rem;
+  right: 2.2rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  padding: 0;
+  border: 1px solid rgba(32, 42, 38, 0.09);
+  border-radius: 50%;
+  background: rgba(255, 254, 250, 0.72);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.closeButton span {
+  position: absolute;
+  width: 1.3rem;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #536159;
+}
+.closeButton span:first-child {
+  transform: rotate(45deg);
+}
+.closeButton span:last-child {
+  transform: rotate(-45deg);
+}
+.closeButton:hover {
+  background: #fff;
+  transform: rotate(90deg);
+}
+.closeButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.visualPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 3.6rem 4rem 2.8rem;
+  overflow: hidden;
+  color: #fffefa;
+  background: radial-gradient(ellipse at 80% 65%, rgba(116, 151, 119, 0.2), transparent 42%), linear-gradient(145deg, #294b3b 0%, #203b30 50%, #182f26 100%);
+}
+
+.visualPanel::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 0.7px, transparent 0.7px);
+  background-size: 2.2rem 2.2rem;
+  opacity: 0.23;
+  content: "";
+  pointer-events: none;
+}
+
+.visualPanel::after {
+  position: absolute;
+  top: -24rem;
+  right: -20rem;
+  width: 58rem;
+  height: 58rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.visualTop,
+.visualContent,
+.visualFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.visualTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  color: inherit;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+}
+
+.brandMark {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  height: 2rem;
+}
+.brandMark span {
+  display: block;
+  width: 0.45rem;
+  border-radius: 0.4rem;
+  background: #c9d8c7;
+}
+.brandMark span:nth-child(1) {
+  height: 1.1rem;
+  opacity: 0.65;
+}
+.brandMark span:nth-child(2) {
+  height: 1.65rem;
+  opacity: 0.85;
+}
+.brandMark span:nth-child(3) {
+  height: 2rem;
+}
+
+.brandName_img {
+  max-width: 15rem;
+}
+.brandName_img img {
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+}
+
+.brandCaption {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.visualContent {
   display: flex;
+  flex: 1;
+  flex-direction: column;
   justify-content: center;
-  align-items: center;
-  z-index: 9999999 !important;
-  opacity: 0;
-  transition: opacity 0.3s ease-in-out;
-  backdrop-filter: blur(1.5rem);
+  padding-top: 4rem;
 }
-.loginPopupOverlay.animateIn {
-  opacity: 1;
+
+.visualEyebrow,
+.formEyebrow {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
 }
-.loginPopupOverlay .loginPopupContainer {
-  width: 95%;
-  max-width: 45rem;
+
+.visualEyebrow {
+  color: #b9cdbb;
+}
+
+.visualContent h1 {
+  margin: 1.8rem 0 1.4rem;
+  color: #fffefa;
+  font-size: clamp(3.6rem, 4.5vw, 5.4rem);
+  font-weight: 550;
+  letter-spacing: -0.065em;
+  line-height: 1.13;
+}
+
+.visualContent > p {
+  max-width: 37rem;
+  margin: 0;
+  color: rgba(255, 254, 250, 0.67);
+  font-size: 1.3rem;
+  line-height: 1.9;
+}
+
+.visualArtwork {
   position: relative;
-  transform: scale(0.9);
-  transition: transform 0.3s ease-in-out;
-}
-.loginPopupOverlay .loginPopupContainer.animateContainerIn {
-  transform: scale(1);
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header {
-  background: rgba(245, 242, 233, 0.5);
-  padding: 2rem;
-  border-radius: 2rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 5rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .header .brand {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #333;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .header .signUpButton {
-  background: none;
-  border: none;
-  color: #333;
-  font-size: 1.6rem;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginTitle {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 1.5rem;
-  text-align: center;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .loginError {
-  color: #ff4d4d;
-  font-size: 1.2rem;
-  text-align: center;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField {
-  position: relative;
-  margin-bottom: 1rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput {
-  width: 100%;
-  padding: 1.5rem 1.5rem 1.5rem 4rem;
-  border: none;
-  border-radius: 1rem;
-  background: #fff;
-  font-size: 16px;
-  color: #333;
-  box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput:focus {
-  outline: none;
-  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.2);
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput[type=email] {
-  background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="gray"><path d="M12 12.713l11.99-7.163A2 2 0 0022 4H2a2 2 0 00-1.99 1.55L12 12.713zM12 14.287L0 7.163V18a2 2 0 002 2h20a2 2 0 002-2V7.163l-12 7.124z"/></svg>') no-repeat 0.625rem center;
-  background-size: 1.8rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput[type=password], .loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput[type=text] {
-  background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="gray"><path d="M12 17a2 2 0 01-2-2 2 2 0 012-2 2 2 0 012 2 2 2 0 01-2 2zm6-9a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2h1V7a5 5 0 0110 0v3h1zm-6-5a3 3 0 00-3 3v3h6V7a3 3 0 00-3-3z"/></svg>') no-repeat 0.625rem center;
-  background-size: 1.8rem;
-  padding-right: 4rem;
-  /* Để chừa chỗ cho nút con mắt */
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .loginInput[type=text] {
-  background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="gray"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>') no-repeat 0.625rem center;
-  background-size: 1.8rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .eyeButton {
-  position: absolute;
-  right: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.6rem;
-  color: #666;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .inputWrapper .inputField .eyeButton:hover {
-  color: #333;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .flex_footer {
   display: flex;
   align-items: center;
-  flex-wrap: wrap-reverse;
-  gap: 1rem;
+  justify-content: center;
+  min-height: 27rem;
   margin-top: 2rem;
 }
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .flex_footer span {
-  margin-top: 1rem;
-  font-size: 1.4rem;
-  width: 100%;
-  text-align: center;
+
+.artworkGlow {
+  position: absolute;
+  width: 27rem;
+  height: 19rem;
+  border-radius: 50%;
+  background: rgba(156, 185, 151, 0.13);
+  filter: blur(4.5rem);
 }
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .flex_footer .loginSubmit {
-  align-self: center;
-  background: #000;
-  color: #fff;
-  border: none;
-  border-radius: 1rem;
-  max-width: 20rem;
-  width: 100%;
-  height: 4rem;
-  font-size: 1.4rem;
-  cursor: pointer;
+
+.artworkOrbit {
+  position: absolute;
+  width: 29rem;
+  height: 15rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+}
+
+.artworkOrbitOne {
+  transform: rotate(-24deg);
+}
+
+.artworkOrbitTwo {
+  width: 34rem;
+  height: 19rem;
+  border-color: rgba(255, 255, 255, 0.07);
+  transform: rotate(30deg);
+}
+
+.artworkCard {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 31rem);
+  padding: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.8rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(1.8rem);
+  transform: rotate(-3deg);
+  animation: cardFloat 6s ease-in-out infinite;
+}
+
+.artworkCardHeader {
   display: flex;
-  justify-content: center;
   align-items: center;
-  margin: auto;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .flex_footer .loginSubmit svg {
-  margin-left: 0.5rem;
-}
-.loginPopupOverlay .loginPopupContainer .wrapper_header .loginForm .flex_footer .loginSubmit:disabled {
-  background: #ccc;
-  cursor: not-allowed;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
 }
 
-.newSection {
-  background: #000;
-  color: #fff;
-  border-radius: 0.9375rem;
-  padding: 1rem;
-  margin-top: 1.5rem;
-  text-align: center;
-}
-.newSection h3 {
-  font-size: 1.5rem;
-  margin-bottom: 0.3125rem;
-}
-.newSection h2 {
-  font-size: 1.25rem;
-  font-weight: bold;
-  margin-bottom: 0.625rem;
+.liveDot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #b5d5a9;
+  box-shadow: 0 0 1.2rem rgba(181, 213, 169, 0.8);
 }
 
-.discoverButton {
-  margin-top: 1rem;
-  background: none;
-  border: 0.1rem solid #fff;
-  border-radius: 1.5625rem;
-  color: #fff;
-  padding: 0.7rem 2rem;
+.artworkCardValue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 2rem 0;
+}
+.artworkCardValue strong {
+  color: #fffefa;
+  font-size: 4.2rem;
+  font-weight: 550;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.artworkCardValue span {
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 1.1rem;
+}
+
+.artworkDivider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.artworkRows {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  margin-top: 1.6rem;
+}
+.artworkRows > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.83);
+  font-size: 1.05rem;
+}
+.artworkRows i {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #b5d5a9;
+}
+
+.artworkIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.11);
+  color: #d6e4d2;
   font-size: 1.3rem;
+}
+
+.artworkFloat {
+  position: absolute;
+  right: -0.5rem;
+  bottom: 1.8rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.3rem;
+  background: rgba(255, 254, 250, 0.95);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.16);
+  color: #202a26;
+  animation: floatIn 0.7s 0.2s both;
+}
+.artworkFloat > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.artworkFloat strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.artworkFloat > div span {
+  color: #89948c;
+  font-size: 0.85rem;
+}
+
+.floatCheck {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: #e8f0e7;
+  color: #315f4c;
+  font-size: 1.1rem;
+}
+
+.visualFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.43);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 5rem 5.2rem 2.8rem;
+  background: #fffefa;
+}
+
+.mobileBrand {
+  display: none;
+}
+
+.formContent {
+  width: 100%;
+  max-width: 39rem;
+  margin: auto;
+  padding: 2.5rem 0;
+}
+
+.formEyebrow {
+  margin-bottom: 1.4rem;
+  color: #789080;
+}
+
+.formHeading h2 {
+  margin: 0;
+  color: #202a26;
+  font-size: clamp(2.8rem, 3vw, 3.8rem);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 1.2;
+}
+
+.formHeading p {
+  margin: 1rem 0 0;
+  color: #87918a;
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.signupForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.55rem;
+  margin-top: 2.8rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.fieldGroup > label {
+  color: #344139;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.fieldHint {
+  color: #9aa49c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.inputBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 4.9rem;
+  padding: 0 1.5rem;
+  border: 1px solid #e5eae4;
+  border-radius: 1.1rem;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.inputBox:focus-within {
+  border-color: #789783;
+  background: #fffefa;
+  box-shadow: 0 0 0 0.35rem rgba(49, 95, 76, 0.07);
+}
+.inputBox input {
+  width: 100%;
+  height: 100%;
+  padding: 0 0.8rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.15rem;
+}
+.inputBox input::-moz-placeholder {
+  color: #aab2ac;
+}
+.inputBox input::placeholder {
+  color: #aab2ac;
+}
+.inputBox input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.inputIcon {
+  flex-shrink: 0;
+  width: 1.3rem;
+  color: #98a49b;
+  font-size: 1.1rem;
+}
+
+.passwordToggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: transparent;
+  color: #8b978f;
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.passwordToggle:hover {
+  background: #f2f5f0;
+  color: #315f4c;
+}
+.passwordToggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.submitButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 5.2rem;
+  margin-top: 0.5rem;
+  padding: 0 1rem 0 2rem;
+  border: 0;
+  border-radius: 1.2rem;
+  background: #315f4c;
+  color: #fffefa;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.submitButton:hover:not(:disabled) {
+  background: #244b3a;
+  box-shadow: 0 0.8rem 2rem rgba(49, 95, 76, 0.16);
+  transform: translateY(-1px);
+}
+.submitButton:hover:not(:disabled) .submitIcon {
+  transform: translateX(0.3rem);
+  background: rgba(255, 255, 255, 0.2);
+}
+.submitButton:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.submitButton:disabled {
+  cursor: wait;
+  opacity: 0.78;
+}
+
+.submitIcon {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.13);
+  transition: all 0.2s ease;
+}
+
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.8rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.errorMessage {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid #f0d9d4;
+  border-radius: 1rem;
+  background: #fff8f6;
+  color: #a34d40;
+  font-size: 1rem;
+  line-height: 1.6;
+  animation: errorIn 0.25s ease both;
+}
+
+.errorIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: #f8e5e0;
+  color: #a34d40;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.formBottom {
+  margin-top: 2.2rem;
+  text-align: center;
+  color: #89938c;
+  font-size: 1.05rem;
+}
+.formBottom button {
+  margin-left: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #315f4c;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.formBottom button:hover {
+  color: #244b3a;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid #edf0eb;
+  color: #a3aca5;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes overlayOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes windowIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes windowOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.985);
+  }
+}
+@keyframes cardFloat {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-0.8rem);
+  }
+}
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes errorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 1050px) {
+  .signupWindow {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+  .visualPanel {
+    padding-right: 2.8rem;
+    padding-left: 2.8rem;
+  }
+  .formPanel {
+    padding-right: 3.5rem;
+    padding-left: 3.5rem;
+  }
+  .brandCaption {
+    display: none;
+  }
+  .visualContent h1 {
+    font-size: 4rem;
+  }
+  .artworkFloat {
+    right: -1rem;
+  }
+}
+@media (max-width: 760px) {
+  .signupOverlay {
+    align-items: stretch;
+    padding: 0;
+    background: #fffefa;
+    backdrop-filter: none;
+  }
+  .signupWindow {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .closeButton {
+    top: 1.8rem;
+    right: 1.8rem;
+    width: 3.6rem;
+    height: 3.6rem;
+    background: #f4f5ef;
+  }
+  .visualPanel {
+    display: none;
+  }
+  .mobileBrand {
+    display: block;
+    padding: 3rem 2.4rem 0;
+    color: #315f4c;
+  }
+  .mobileBrand .brand {
+    font-size: 1.4rem;
+  }
+  .mobileBrand .brandMark span {
+    background: #315f4c;
+  }
+  .formPanel {
+    flex: 1;
+    justify-content: center;
+    padding: 2rem 2.4rem 2.5rem;
+  }
+  .formContent {
+    max-width: 48rem;
+    padding: 3.5rem 0;
+  }
+  .formHeading h2 {
+    font-size: 3.2rem;
+  }
+  .signupForm {
+    gap: 1.6rem;
+    margin-top: 2.8rem;
+  }
+  .inputBox {
+    height: 5.1rem;
+  }
+  .formFooter {
+    padding-top: 1.8rem;
+    font-size: 0.7rem;
+  }
+}
+@media (max-width: 380px) {
+  .formPanel,
+  .mobileBrand {
+    padding-right: 1.8rem;
+    padding-left: 1.8rem;
+  }
+  .formHeading h2 {
+    font-size: 2.8rem;
+  }
+  .formFooter {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animateIn,
+  .animateOut,
+  .windowIn,
+  .windowOut,
+  .artworkCard,
+  .artworkFloat,
+  .errorMessage,
+  .spinner {
+    animation: none;
+  }
+  .closeButton,
+  .inputBox,
+  .submitButton,
+  .submitIcon {
+    transition: none;
+  }
 }/*# sourceMappingURL=signup.module.css.map */

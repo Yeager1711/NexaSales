@@ -1,3 +1,4 @@
+@charset "UTF-8";
 .page {
   min-height: 100vh;
   padding: 4.8rem 3.2rem;
@@ -44,6 +45,12 @@
   font-size: 1.3rem;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
 .brandMark {
   display: grid;
   width: 5.2rem;
@@ -64,11 +71,528 @@
   letter-spacing: 0.15rem;
 }
 
+.orderHeadingActions {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.addCategoryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.2rem;
+  padding: 0 1.5rem;
+  border: 1px solid #315f4c;
+  border-radius: 1.1rem;
+  background: #315f4c;
+  color: #fffefa;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.addCategoryButton:hover {
+  background: #244b3a;
+  box-shadow: 0 0.5rem 1.5rem rgba(49, 95, 76, 0.15);
+  transform: translateY(-1px);
+}
+.addCategoryButton:active {
+  transform: translateY(0);
+}
+.addCategoryButton svg {
+  flex-shrink: 0;
+}
+
+.categoryBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(25, 34, 29, 0.42);
+  backdrop-filter: blur(1.1rem);
+  animation: categoryBackdropIn 0.2s ease;
+}
+
+.categoryPopup {
+  width: 100%;
+  max-width: 48rem;
+  padding: 2.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 2rem;
+  background: #fffefa;
+  box-shadow: 0 2rem 6rem rgba(25, 34, 29, 0.2);
+  animation: categoryPopupIn 0.25s ease;
+}
+
+.categoryPopupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.6rem;
+}
+.categoryPopupHeader h2 {
+  margin: 0.8rem 0 0.6rem;
+  color: #202a26;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.05rem;
+}
+.categoryPopupHeader p {
+  margin: 0;
+  color: #7d8982;
+  font-size: 1.3rem;
+  line-height: 1.6;
+}
+
+.categoryCloseButton {
+  display: grid;
+  width: 3.8rem;
+  height: 3.8rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  background: transparent;
+  color: #7d8982;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.categoryCloseButton:hover:not(:disabled) {
+  border-color: #d7ded8;
+  background: #f4f5ef;
+  color: #202a26;
+}
+.categoryCloseButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.categoryForm {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.categoryField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.categoryField label {
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.categoryField label span {
+  color: #c65b50;
+}
+.categoryField input,
+.categoryField textarea {
+  width: 100%;
+  padding: 1.3rem 1.4rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1rem;
+  outline: none;
+  background: #fff;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.categoryField input::-moz-placeholder, .categoryField textarea::-moz-placeholder {
+  color: #a5aea8;
+}
+.categoryField input::placeholder,
+.categoryField textarea::placeholder {
+  color: #a5aea8;
+}
+.categoryField input:focus,
+.categoryField textarea:focus {
+  border-color: #315f4c;
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.08);
+}
+.categoryField input:disabled,
+.categoryField textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.categoryField textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+.categoryHint {
+  color: #7d8982;
+  font-size: 1.2rem;
+}
+
+.categoryPopupFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.categoryCancelButton,
+.categorySubmitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 4.2rem;
+  padding: 0 1.7rem;
+  border-radius: 1rem;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.categoryCancelButton:disabled,
+.categorySubmitButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.categoryCancelButton {
+  border: 1px solid #e8ece7;
+  background: transparent;
+  color: #7d8982;
+}
+.categoryCancelButton:hover:not(:disabled) {
+  background: #f4f5ef;
+  color: #202a26;
+}
+
+.categorySubmitButton {
+  border: 1px solid #315f4c;
+  background: #315f4c;
+  color: #fffefa;
+}
+.categorySubmitButton:hover:not(:disabled) {
+  background: #244b3a;
+}
+
+.categorySpinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: categorySpin 0.7s linear infinite;
+}
+
+@keyframes categoryBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes categoryPopupIn {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes categorySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .orderHeadingActions {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .addCategoryButton {
+    min-height: 3.8rem;
+    padding: 0 1.2rem;
+  }
+  .categoryPopup {
+    padding: 2rem;
+    border-radius: 1.6rem;
+  }
+  .categoryPopupHeader h2 {
+    font-size: 2rem;
+  }
+  .categoryPopupFooter {
+    flex-direction: column-reverse;
+  }
+  .categoryPopupFooter button {
+    width: 100%;
+  }
+}
 .breadcrumb span {
   margin: 0 0.6rem;
   color: #315f4c;
 }
 
+.accountMenu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.userButton,
+.loginButton {
+  height: 4.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1.4rem;
+  background: #fffefa;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.userButton {
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.userButton:hover {
+  background: #f4f5ef;
+  border-color: #dce3dc;
+}
+
+.userAvatar {
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf2ed;
+  color: #315f4c;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.userName {
+  max-width: 15rem;
+  overflow: hidden;
+  color: #202a26;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userRole {
+  color: #7d8982;
+  font-size: 1.1rem;
+}
+
+.userChevron {
+  flex-shrink: 0;
+  color: #7d8982;
+  transition: transform 0.2s ease;
+}
+
+.userChevronOpen {
+  transform: rotate(180deg);
+}
+
+.loginButton {
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.loginButton svg {
+  color: #315f4c;
+}
+.loginButton:hover {
+  background: #f4f5ef;
+  border-color: #cbd7cd;
+}
+.loginButton:active {
+  transform: scale(0.97);
+}
+
+.userDropdown {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: 0;
+  z-index: 100;
+  width: 28rem;
+  padding: 1.4rem;
+  border: 1px solid #e8ece7;
+  border-radius: 1.5rem;
+  background: #fffefa;
+  box-shadow: 0 1rem 3rem rgba(32, 42, 38, 0.12);
+  animation: userDropdownIn 0.18s ease;
+}
+
+.userDropdownHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.userDropdownAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f0f3ed;
+  color: #315f4c;
+}
+
+.userDropdownInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.userDropdownInfo strong {
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.userDropdownInfo span {
+  overflow: hidden;
+  color: #7d8982;
+  font-size: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userDropdownMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 1rem 0;
+  color: #7d8982;
+  font-size: 1.2rem;
+}
+.userDropdownMeta strong {
+  color: #315f4c;
+  font-weight: 600;
+}
+
+.userDropdownDivider {
+  height: 1px;
+  background: #e8ece7;
+}
+
+.accountDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0.8rem 0;
+}
+
+.accountDetailItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.8rem 0.2rem;
+}
+.accountDetailItem span {
+  color: #7d8982;
+  font-size: 1.2rem;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.accountDetailItem strong {
+  max-width: 100%;
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.userDropdownDivider {
+  height: 1px;
+  background: #e8ece7;
+  margin: 0.5rem 0;
+}
+
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 1.2rem 1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  color: #a34b43;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.logoutButton:hover {
+  background: #fbf0ee;
+}
+.logoutButton svg {
+  flex-shrink: 0;
+}
+
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1.1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  color: #a34b43;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.logoutButton:hover {
+  background: #fbf0ee;
+}
+
+@keyframes userDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .headerDate {
   display: flex;
   align-items: center;
@@ -135,7 +659,7 @@
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .statCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-0.3rem);
   box-shadow: 0 1rem 2.8rem rgba(32, 42, 38, 0.055);
 }
 
@@ -307,7 +831,6 @@
   gap: 1rem;
 }
 
-/* ===================== CUSTOM SELECT ===================== */
 .selectWrap {
   position: relative;
   flex: 1;
@@ -342,7 +865,7 @@
 .selectOpen {
   background: #ffffff;
   border-color: rgba(49, 95, 76, 0.55);
-  box-shadow: 0 0 0 3px rgba(49, 95, 76, 0.08);
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.08);
 }
 
 .selectIcon {
@@ -371,7 +894,6 @@
   color: #315f4c;
 }
 
-/* Dropdown menu */
 .dropdown {
   position: absolute;
   top: calc(100% + 0.6rem);
@@ -382,14 +904,14 @@
   background: #ffffff;
   border: 1px solid #e8ece7;
   border-radius: 1.2rem;
-  box-shadow: 0 10px 25px -5px rgba(32, 42, 38, 0.1), 0 8px 10px -6px rgba(32, 42, 38, 0.06);
+  box-shadow: 0 1rem 2.5rem rgba(32, 42, 38, 0.1);
   animation: dropdownIn 0.16s ease;
 }
 
 @keyframes dropdownIn {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-0.6rem);
   }
   to {
     opacity: 1;
@@ -472,13 +994,13 @@
 .orderRow:hover .rowArrow {
   color: #fffefa;
   background: #315f4c;
-  transform: translateX(2px);
+  transform: translateX(0.2rem);
 }
 
 @keyframes rowAppear {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.8rem);
   }
   to {
     opacity: 1;
@@ -606,8 +1128,8 @@
 }
 
 .outOfStock {
-  color: #fff;
-  background: rgb(213, 39, 39);
+  color: #ffffff;
+  background: #d52727;
 }
 
 .paymentPending {
@@ -1054,7 +1576,7 @@
   top: 3.6rem;
   bottom: 0;
   left: 50%;
-  width: 2px;
+  width: 0.2rem;
   background: #e2e7df;
   transform: translateX(-50%);
 }
@@ -1255,8 +1777,37 @@
   .headerLeft h1 {
     font-size: 2.6rem;
   }
+  .headerActions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 0.7rem;
+  }
+  .accountMenu {
+    max-width: 100%;
+  }
+  .userButton {
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+  .userInfo {
+    max-width: 9rem;
+  }
+  .userName {
+    max-width: 9rem;
+    font-size: 1.15rem;
+  }
+  .userRole {
+    display: none;
+  }
+  .loginButton {
+    height: 4rem;
+    padding: 0 1.1rem;
+  }
+  .userDropdown {
+    width: min(28rem, 100vw - 3rem);
+  }
   .headerDate {
-    margin-left: 6.8rem;
+    display: none;
   }
   .overview {
     margin-bottom: 3.5rem;
@@ -1366,15 +1917,317 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page *,
-  .page *::before,
-  .page *::after,
-  .drawerBackdrop *,
-  .drawerBackdrop *::before,
-  .drawerBackdrop *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .page,
+  .brandMark,
+  .userButton,
+  .loginButton,
+  .userDropdown,
+  .userDropdownAvatar,
+  .userDropdownInfo,
+  .logoutButton,
+  .statCard,
+  .selectTrigger,
+  .selectChevron,
+  .dropdown,
+  .dropdownItem,
+  .orderRow,
+  .rowArrow,
+  .drawerBackdrop,
+  .drawer,
+  .closeButton,
+  .timelineNode,
+  .timelineTitleRow strong {
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+/* =========================================
+   CREATE ORDER POPUP - NEXASALES
+========================================= */
+.categoryBackdrop {
+  padding: 2rem;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.categoryPopup {
+  width: min(76rem, 100%);
+  max-width: 76rem;
+  max-height: min(92vh, 90rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 2.2rem;
+  background: #fffefa;
+  box-shadow: 0 2.5rem 8rem rgba(20, 35, 26, 0.24);
+}
+
+.categoryPopupHeader {
+  flex-shrink: 0;
+  padding: 2.8rem 3.2rem 2.4rem;
+  margin: 0;
+  border-bottom: 1px solid #e8ece7;
+  background: radial-gradient(circle at 100% 0%, rgba(49, 95, 76, 0.09), transparent 40%), #fffefa;
+}
+.categoryPopupHeader h2 {
+  margin: 0.8rem 0 0.7rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.07rem;
+}
+.categoryPopupHeader p {
+  max-width: 48rem;
+  font-size: 1.3rem;
+  line-height: 1.6;
+}
+
+.categoryCloseButton {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.categoryForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8rem 2rem;
+  padding: 2.6rem 3.2rem 2.8rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d5ddd5 transparent;
+}
+
+.categoryField {
+  min-width: 0;
+  gap: 0.85rem;
+}
+.categoryField label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 650;
+  color: #34453b;
+}
+.categoryField label span {
+  color: #d45d50;
+}
+.categoryField input,
+.categoryField select,
+.categoryField textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 4.7rem;
+  padding: 1.15rem 1.4rem;
+  border: 1px solid #e0e7df;
+  border-radius: 1.15rem;
+  outline: none;
+  background: #fff;
+  color: #202a26;
+  font-family: inherit;
+  font-size: 1.35rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.categoryField input::-moz-placeholder, .categoryField select::-moz-placeholder, .categoryField textarea::-moz-placeholder {
+  color: #a5aea8;
+  font-weight: 400;
+}
+.categoryField input::placeholder,
+.categoryField select::placeholder,
+.categoryField textarea::placeholder {
+  color: #a5aea8;
+  font-weight: 400;
+}
+.categoryField input:hover:not(:disabled),
+.categoryField select:hover:not(:disabled),
+.categoryField textarea:hover:not(:disabled) {
+  border-color: #cbd8cd;
+}
+.categoryField input:focus,
+.categoryField select:focus,
+.categoryField textarea:focus {
+  border-color: #315f4c;
+  background: #fff;
+  box-shadow: 0 0 0 0.35rem rgba(49, 95, 76, 0.09);
+}
+.categoryField input:disabled,
+.categoryField select:disabled,
+.categoryField textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #f4f5f1;
+}
+.categoryField select {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  padding-right: 4rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237d8982' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.3rem center;
+}
+.categoryField input[type=date] {
+  cursor: pointer;
+}
+.categoryField input[type=number] {
+  font-variant-numeric: tabular-nums;
+}
+.categoryField textarea {
+  min-height: 9rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Địa chỉ và ghi chú chiếm toàn bộ chiều ngang */
+.categoryField:has(#orderAddress),
+.categoryField:has(#orderNote) {
+  grid-column: 1/-1;
+}
+
+.categoryField:has(#orderAddress) textarea {
+  min-height: 7rem;
+}
+
+.categoryField:has(#orderNote) textarea {
+  min-height: 9rem;
+}
+
+/* Ngày đặt hàng nằm gọn trong một cột */
+.categoryField:has(#orderDate) {
+  grid-column: 1/-1;
+  max-width: calc(50% - 1rem);
+}
+
+/* Khu vực nút hành động */
+.categoryPopupFooter {
+  position: sticky;
+  bottom: 0;
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin: 0 -3.2rem -2.8rem;
+  padding: 1.8rem 3.2rem;
+  border-top: 1px solid #e8ece7;
+  background: rgba(255, 254, 250, 0.96);
+  backdrop-filter: blur(1rem);
+}
+
+.categoryCancelButton,
+.categorySubmitButton {
+  min-width: 11rem;
+  min-height: 4.5rem;
+  padding: 0 1.8rem;
+  border-radius: 1.15rem;
+  font-size: 1.3rem;
+  font-weight: 650;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.categoryCancelButton:active:not(:disabled),
+.categorySubmitButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.categoryCancelButton {
+  border-color: #e0e6df;
+  background: #fff;
+  color: #69766d;
+}
+.categoryCancelButton:hover:not(:disabled) {
+  border-color: #cbd7cc;
+  background: #f4f6f1;
+  color: #202a26;
+}
+
+.categorySubmitButton {
+  min-width: 15rem;
+  border-color: #315f4c;
+  background: #315f4c;
+  color: #fffefa;
+  box-shadow: 0 0.5rem 1.3rem rgba(49, 95, 76, 0.13);
+}
+.categorySubmitButton:hover:not(:disabled) {
+  background: #244b3a;
+  box-shadow: 0 0.7rem 1.8rem rgba(49, 95, 76, 0.2);
+  transform: translateY(-1px);
+}
+
+.categorySpinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+@media (max-width: 700px) {
+  .categoryBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .categoryPopup {
+    width: 100%;
+    max-width: none;
+    max-height: 94dvh;
+    border-radius: 2rem 2rem 0 0;
+    border-bottom: 0;
+  }
+  .categoryPopupHeader {
+    padding: 2.2rem 2rem 1.8rem;
+  }
+  .categoryPopupHeader h2 {
+    font-size: 2.1rem;
+  }
+  .categoryPopupHeader p {
+    max-width: 85%;
+    font-size: 1.2rem;
+  }
+  .categoryForm {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    padding: 2rem;
+  }
+  .categoryField:has(#orderAddress),
+  .categoryField:has(#orderNote),
+  .categoryField:has(#orderDate) {
+    grid-column: auto;
+    max-width: none;
+  }
+  .categoryPopupFooter {
+    position: sticky;
+    bottom: 0;
+    grid-column: auto;
+    margin: 0 -2rem -2rem;
+    padding: 1.5rem 2rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .categoryCancelButton,
+  .categorySubmitButton {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .categoryPopupHeader {
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .categoryForm {
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .categoryPopupFooter {
+    margin-right: -1.5rem;
+    margin-left: -1.5rem;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
   }
 }/*# sourceMappingURL=home.module.css.map */

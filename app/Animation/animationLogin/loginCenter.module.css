@@ -167,7 +167,7 @@
   height: 10rem;
   -o-object-fit: cover;
   object-fit: cover;
-  border-radius: 1rem;
+  border-radius: 5rem;
   transform: scale(1);
 }
 
@@ -177,7 +177,7 @@
     height: 10rem;
     -o-object-fit: cover;
     object-fit: cover;
-    border-radius: 1rem;
+    border-radius: 5rem;
   }
 }
 @media (max-width: 768px) {
@@ -186,7 +186,7 @@
     height: 10rem;
     -o-object-fit: cover;
     object-fit: cover;
-    border-radius: 1rem;
+    border-radius: 5rem;
     transform: scale(1.1);
   }
 }

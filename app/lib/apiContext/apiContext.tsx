@@ -1,303 +1,174 @@
 'use client';
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import axios from 'axios';
 import { showToastError } from 'app/Ultils/toast';
-import React, { createContext, useContext, useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { isTokenExpired } from 'app/Ultils/check_TokenExpired/isTokenExpired';
-import axios from 'axios';
-
-// Define ImageKitAuthParams interface
-interface ImageKitAuthParams {
-    token: string;
-    expire: number;
-    signature: string;
-}
-
-// Define WeddingData interface
-interface WeddingData {
-    banner?: { image: string };
-    couple?: {
-        names?: string;
-        groom?: { name: string; image: string };
-        bride?: { name: string; image: string };
-    };
-    invitation?: {
-        title?: string;
-        subtitle?: string;
-        day?: string;
-        month?: string;
-        year?: string;
-        dayOfWeek?: string;
-        time?: string;
-        lunarDate?: string;
-        monthYear?: string;
-    };
-    loveQuote_1?: string;
-    loveQuote_2?: string;
-    familyInfo?: {
-        groomFamily?: { title: string; father: string; mother: string };
-        brideFamily?: { title: string; father: string; mother: string };
-    };
-    eventDetails?: string;
-    calendar?: { month: string; days: (string | number)[]; highlightDay: number };
-    location?: {
-        groomLocation?: { name: string; address: string; mapEmbedUrl: string };
-        brideLocation?: { name: string; address: string; mapEmbedUrl: string };
-    };
-    coupleImages?: { src: string; alt: string; isCenter?: boolean }[];
-    thumnailImages?: { src: string; alt: string; isCenter?: boolean }[];
-}
 
 interface AxiosErrorResponse {
     response?: {
         data?: {
-            message?: string;
+            message?: string | string[];
         };
     };
+    message?: string;
 }
 
-interface LoginData {
+export interface LoginData {
     email: string;
     password: string;
 }
 
-interface RegisterData {
+export interface RegisterData {
     full_name: string;
     email: string;
     password: string;
     confirmPassword: string;
 }
 
-interface LoginResponse {
-    accessToken: string;
-
-    user: {
-        full_name: string;
-    };
+export interface UserRole {
+    role_id: string;
+    role_name: string;
 }
 
-interface UserProfile {
-    user_id: number;
+export interface UserProfile {
+    user_id: string;
     full_name: string;
     email: string;
     phone: string | null;
-    address: string | null;
-    created_at: Date
-    role: {
-        role_id: number;
-        name: string;
-    };
+    is_active: boolean;
+    last_login_at: string | null;
+    role: UserRole | null;
+    created_at: string;
+    updated_at: string | null;
 }
 
-interface CreateCategoryData {
-    category_name: string;
-}
-
-interface CreateCategoryResponse {
-    statusCode: number;
+export interface UserProfileResponse {
     message: string;
-    data: {
-        category_id: number;
-        category_name: string;
-    };
+    user: UserProfile;
 }
 
-interface Category {
-    category_id: number;
+export interface LoginUser {
+    user_id: string;
+    full_name: string;
+    email: string;
+    phone?: string | null;
+    is_active: boolean;
+    last_login_at?: string | null;
+    role: UserRole;
+    created_at: string;
+    updated_at: string | null;
+}
+
+export interface LoginResponse {
+    message: string;
+    accessToken: string;
+    user: LoginUser;
+}
+
+// Category
+export interface CreateCategoryData {
     category_name: string;
-}
-
-interface CreateTemplateData {
-    template_id?: number;
-    name: string;
     description?: string;
-    price: number;
-    category_id: number;
-    status: string;
-    image_url: string;
 }
 
-interface CreateTemplateResponse {
-    template_id: number;
-    name: string;
-    description?: string;
-    image_url: string;
-    price: string;
-    category_id: number;
-    status: string;
-    message?: string;
+export interface Category {
+    category_id: string;
+    category_name: string;
+    description: string | null;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string | null;
 }
 
-interface TemplateResponse {
-    card_id: number;
-    template: {
-        template_id: number;
-        name: string;
-        image_url: string;
-        price: string;
-        payments: {
-            amount: string;
-            payment_date: string;
-            status: string;
-            payment_method: string;
-        }[];
-        guests: {
-            guest_id: number;
-            invitation_id: number;
-            full_name: string;
-            card_id: number;
-        }[];
-    };
-}
-
-interface Template {
-    template_id: number;
-    name: string;
-    description?: string;
-    image_url: string;
-    price: number;
-    status: string;
+export interface CreateCategoryResponse {
+    message: string;
     category: Category;
 }
 
-interface SaveCardData {
-    templateId: number;
-    weddingData: WeddingData;
-    weddingImages: { position: string; url: string }[];
-    inviteeNames: string[];
-    totalPrice: number;
-}
-
-interface SaveCardResponse {
-    card_id: number;
-    user_id: number;
-    template_id: number;
-    created_at: string;
-    status: string;
-    custom_data: WeddingData;
-}
-
-interface Guest {
-    guest_id: number;
-    invitation_id: number;
-    full_name: string;
-    card_id: number;
-}
-
-interface Card {
-    user_id: number;
-    card_id: number;
-    created_at: string;
-    status: string;
-    custom_data: {
-        weddingData: WeddingData;
-        weddingImages: { url: string; position: string }[];
-    };
-    template: {
-        template_id: number;
-        name: string;
-        description: string;
-        image_url: string;
-        price: string;
-        status: string;
-    };
-    thumbnails: { thumbnail_id: number; image_url: string; position: string; description: string; card_id: number }[];
-    invitations: {
-        invitation_id: number;
-        groom_name: string;
-        bride_name: string;
-        wedding_date: string;
-        venue_groom: string;
-        venue_bride: string;
-        lunar_day: string;
-        story_groom: string;
-        story_bride: string;
-        custom_image: string;
-    }[];
-}
-
-interface ApiResponse {
-    guest: Guest;
-    card: Card;
-}
-
-interface QrData {
-    bank: string;
-    accountNumber: string;
-    accountHolder: string;
-    qrCodeUrl: string;
-}
-
-interface QrResponse {
-    qrId: number;
-    bank: string;
-    accountNumber: string;
-    accountHolder: string;
-    qrCodeUrl: string;
-    createdAt: Date;
-    status: string;
-    representative: string;
-}
-
-interface SubmitErrorResponse {
+export interface GetCategoriesResponse {
+    success: boolean;
     message: string;
-    feedback?: {
-        feedback_id: number;
-        error_message: string;
-        submitted_at: string;
-        status: string;
+    total: number;
+    data: Category[];
+}
+
+// Order
+export interface CreateOrderData {
+    category_id: string;
+    customer_name: string;
+    customer_phone?: string;
+    customer_address?: string;
+    quantity: number;
+    cost_price: number;
+    selling_price: number;
+    order_date: string;
+    note?: string;
+}
+
+export interface OrderCustomer {
+    customer_name: string;
+    customer_phone: string | null;
+    customer_address: string | null;
+}
+
+export interface OrderStatusHistory {
+    history_id: string;
+    changed_by: string;
+    old_status: string | null;
+    new_status: string;
+    note: string | null;
+    changed_at: string;
+}
+
+export interface Order {
+    order_id: string;
+    order_code: string;
+    user_id?: string;
+    updated_by?: string | null;
+    category: {
+        category_id: string;
+        category_name: string;
     };
+    customer: OrderCustomer;
+    quantity: number;
+    cost_price: number;
+    selling_price: number;
+    total_cost: number;
+    total_revenue: number;
+    profit: number;
+    order_status: string;
+    payment_status: string;
+    collected_amount: number;
+    order_date: string;
+    note: string | null;
+    created_at: string;
+    updated_at?: string | null;
+    status_histories?: OrderStatusHistory[];
 }
 
-interface ErrorFeedbackResponse {
-    feedbacks: {
-        feedback_id: number;
-        error_message: string;
-        submitted_at: string;
-        status: string;
-        resolved_at: string | null;
-        resolution_notes: string | null;
-        user: {
-            user_id: number;
-            full_name: string;
-            email: string;
-        };
-    }[];
-}
-
-// Định nghĩa interface cho phản hồi từ API checkDiscountEligibility
-interface DiscountEligibilityResponse {
-    isEligible: boolean;
+export interface CreateOrderResponse {
     message: string;
+    order: Order;
+}
+
+export interface GetAllOrdersResponse {
+    message: string;
+    total: number;
+    orders: Order[];
 }
 
 interface ApiContextType {
     accessToken: string | null;
     login: (data: LoginData) => Promise<LoginResponse>;
     register: (data: RegisterData) => Promise<void>;
+    logout: () => void;
     getUserProfile: () => Promise<UserProfile>;
-    createCategory: (data: CreateCategoryData) => Promise<CreateCategoryResponse>;
-    getCategories: () => Promise<Category[]>;
-    createTemplate: (data: CreateTemplateData) => Promise<CreateTemplateResponse>;
-    getTemplates: () => Promise<Template[]>;
-    saveCard: (data: SaveCardData) => Promise<SaveCardResponse>;
-    getUserTemplates: () => Promise<TemplateResponse[]>;
-    getGuestAndCard: (
-        template_id: string,
-        guest_id: string,
-        invitation_id: string,
-        card_id: string
-    ) => Promise<ApiResponse>;
-    fetchAuthParams: () => Promise<ImageKitAuthParams>;
-    updateUserName: (fullName: string) => Promise<UserProfile>;
-    createQr: (data: QrData) => Promise<QrResponse>;
-    getUserQr: () => Promise<QrResponse[]>;
-    getUserQrPublic: (userId: number) => Promise<QrResponse[]>; // Updated return type
-    updateQrStatus: (qrId: number, status: 'ACTIVE' | 'SUCCESS') => Promise<QrResponse>;
-    submitPostError: (errorMessage: string) => Promise<SubmitErrorResponse>;
-    getAllErrorFeedback: () => Promise<ErrorFeedbackResponse>;
-    updateErrorFeedbackStatus: (feedbackId: number, status: string, resolutionNotes?: string) => Promise<void>;
-    getUserErrorFeedback: () => Promise<ErrorFeedbackResponse>;
-    checkDiscountEligibility: () => Promise<DiscountEligibilityResponse>;
+    getCategories: (isActive?: boolean) => Promise<Category[]>;
+    createCategory: (data: CreateCategoryData) => Promise<Category>;
+    createOrder: (data: CreateOrderData) => Promise<Order>;
+    getAllOrders: () => Promise<Order[]>;
 }
 
 const ApiContext = createContext<ApiContextType | undefined>(undefined);
@@ -310,558 +181,363 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     useEffect(() => {
         const token = localStorage.getItem('accessToken');
+
         if (token && !isTokenExpired(token)) {
             setAccessToken(token);
         } else {
-            setAccessToken(null);
             localStorage.removeItem('accessToken');
+            setAccessToken(null);
         }
+
         setIsReady(true);
     }, []);
 
-    const fetchAuthParams = async (): Promise<ImageKitAuthParams> => {
-        try {
-            const response = await axios.get(`${apiUrl}/imagekit/auth`, {
-                headers: {
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            const data = response.data;
-            if (!data.token || !data.expire || !data.signature) {
-                throw new Error('Thông số xác thực ImageKit không hợp lệ');
+    useEffect(() => {
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key !== 'accessToken') return;
+
+            const token = event.newValue;
+
+            if (token && !isTokenExpired(token)) {
+                setAccessToken(token);
+            } else {
+                setAccessToken(null);
             }
-            return data;
-        } catch (error) {
-            console.error('Lỗi khi lấy thông số xác thực ImageKit:', error);
-            showToastError('Không thể kết nối với ImageKit. Vui lòng thử lại.');
-            throw error;
-        }
-    };
+        };
 
-    const login = async (data: LoginData): Promise<LoginResponse> => {
-        try {
-            const response = await axios.post(`${apiUrl}/auth/login`, data);
-            const token = response.data.accessToken;
-            localStorage.setItem('accessToken', token);
-            setAccessToken(token);
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Đăng nhập thất bại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+        window.addEventListener('storage', handleStorageChange);
 
-    const register = async (data: RegisterData): Promise<void> => {
-        try {
-            await axios.post(`${apiUrl}/auth/register`, data);
-            toast.success('Đăng ký thành công');
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Đã có lỗi xảy ra, vui lòng thử lại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, []);
 
-    const getUserProfile = async (): Promise<UserProfile> => {
+    const getErrorMessage = useCallback((err: unknown, fallback: string): string => {
+        const axiosError = err as AxiosErrorResponse;
+        const message = axiosError.response?.data?.message;
+
+        if (Array.isArray(message)) {
+            return message.join(', ');
+        }
+
+        if (typeof message === 'string' && message.trim()) {
+            return message;
+        }
+
+        if (axiosError.message === 'Network Error') {
+            return 'Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối mạng.';
+        }
+
+        if (typeof axiosError.message === 'string' && axiosError.message.trim()) {
+            return axiosError.message;
+        }
+
+        return fallback;
+    }, []);
+
+    // Đăng nhập
+    const login = useCallback(
+        async (data: LoginData): Promise<LoginResponse> => {
+            try {
+                if (!apiUrl) {
+                    throw new Error('Chưa cấu hình địa chỉ API');
+                }
+
+                const response = await axios.post<LoginResponse>(`${apiUrl}/auth/login`, {
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                });
+
+                const result = response.data;
+
+                if (!result.accessToken || !result.user) {
+                    throw new Error('Dữ liệu đăng nhập từ máy chủ không hợp lệ');
+                }
+
+                localStorage.setItem('accessToken', result.accessToken);
+                setAccessToken(result.accessToken);
+
+                return result;
+            } catch (err: unknown) {
+                const message = getErrorMessage(err, 'Đăng nhập thất bại. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [getErrorMessage]
+    );
+
+    // Đăng ký
+    const register = useCallback(
+        async (data: RegisterData): Promise<void> => {
+            try {
+                if (!apiUrl) {
+                    throw new Error('Chưa cấu hình địa chỉ API');
+                }
+
+                await axios.post(`${apiUrl}/auth/register`, {
+                    full_name: data.full_name.trim(),
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                    confirmPassword: data.confirmPassword,
+                });
+
+                toast.success('Đăng ký thành công');
+            } catch (err: unknown) {
+                const message = getErrorMessage(err, 'Đăng ký thất bại. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [getErrorMessage]
+    );
+
+    // Đăng xuất
+    const logout = useCallback((): void => {
+        localStorage.removeItem('accessToken');
+        setAccessToken(null);
+    }, []);
+
+    // Lấy thông tin tài khoản
+    const getUserProfile = useCallback(async (): Promise<UserProfile> => {
         if (!accessToken) {
             throw new Error('Vui lòng đăng nhập');
         }
+
+        if (!apiUrl) {
+            throw new Error('Chưa cấu hình địa chỉ API');
+        }
+
         try {
-            const response = await axios.get(`${apiUrl}/users/profile`, {
+            const response = await axios.get<UserProfileResponse>(`${apiUrl}/users/profile`, {
                 headers: {
                     Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
                 },
             });
-            return response.data;
+
+            if (!response.data?.user) {
+                throw new Error('Dữ liệu thông tin tài khoản không hợp lệ');
+            }
+
+            return response.data.user;
         } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy thông tin người dùng';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+            if (axios.isAxiosError(err) && err.response?.status === 401) {
+                logout();
+            }
 
-    const createCategory = async (data: CreateCategoryData): Promise<CreateCategoryResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.post(`${apiUrl}/categories/add-template`, data, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            toast.success(response.data.message || 'Danh mục đã được tạo thành công');
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Lỗi khi tạo danh mục, vui lòng thử lại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+            const message = getErrorMessage(err, 'Không thể lấy thông tin người dùng');
 
-    const getCategories = async (): Promise<Category[]> => {
-        try {
-            const response = await axios.get(`${apiUrl}/categories/getCategories`, {
-                headers: {
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy danh sách danh mục';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
+            throw new Error(message);
         }
-    };
+    }, [accessToken, getErrorMessage, logout]);
 
-    const createTemplate = async (data: CreateTemplateData): Promise<CreateTemplateResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.post(`${apiUrl}/templates/add-template`, data, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json',
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Lỗi khi tạo mẫu thiệp';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+    // Lấy danh sách danh mục
+    const getCategories = useCallback(
+        async (isActive?: boolean): Promise<Category[]> => {
+            if (!accessToken) {
+                throw new Error('Vui lòng đăng nhập');
+            }
 
-    const getTemplates = async (): Promise<Template[]> => {
-        try {
-            const response = await axios.get(`${apiUrl}/templates/getTemplate`, {
-                headers: {
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy danh sách mẫu thiệp';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const saveCard = async (data: SaveCardData): Promise<SaveCardResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            console.log('Dữ liệu nhận được trong saveCard:', data);
-
-            const preparedData = {
-                templateId: data.templateId,
-                weddingData: data.weddingData,
-                weddingImages: data.weddingImages,
-                inviteeNames: data.inviteeNames,
-                totalPrice: data.totalPrice,
-            };
-
-            console.log('Dữ liệu gửi đi:', preparedData);
-
-            const response = await axios.post(`${apiUrl}/cards/save-card`, preparedData, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                    'Content-Type': 'application/json',
-                },
-            });
-            console.log('Phản hồi từ saveCard:', response.data);
-            toast.success('Lưu thiệp thành công');
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Lỗi khi lưu thiệp, vui lòng thử lại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const getUserTemplates = async (): Promise<TemplateResponse[]> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.get(`${apiUrl}/cards/user-templates`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy danh sách template';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const getGuestAndCard = async (
-        template_id: string,
-        guest_id: string,
-        invitation_id: string,
-        card_id: string
-    ): Promise<ApiResponse> => {
-        try {
             if (!apiUrl) {
-                throw new Error('API base URL is not defined in environment variables');
+                throw new Error('Chưa cấu hình địa chỉ API');
             }
 
-            if (!template_id || !guest_id || !invitation_id || !card_id) {
-                throw new Error(
-                    `Thiếu tham số: template_id=${template_id}, guest_id=${guest_id}, invitation_id=${invitation_id}, card_id=${card_id}`
-                );
-            }
-
-            const response = await axios.get<ApiResponse>(
-                `${apiUrl}/cards/${template_id}/${guest_id}/${invitation_id}/${card_id}`,
-                {
-                    headers: {
-                        'ngrok-skip-browser-warning': 'true',
-                    },
-                }
-            );
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể tải dữ liệu thiệp cưới';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const updateUserName = async (fullName: string): Promise<UserProfile> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.patch(
-                `${apiUrl}/users/profile/name`,
-                { full_name: fullName },
-                {
+            try {
+                const response = await axios.get<GetCategoriesResponse>(`${apiUrl}/categories/get-category`, {
+                    params: isActive !== undefined ? { is_active: isActive } : undefined,
                     headers: {
                         Authorization: `Bearer ${accessToken}`,
-                        'ngrok-skip-browser-warning': 'true',
-                        'Content-Type': 'application/json',
                     },
-                }
-            );
-            toast.success('Cập nhật tên thành công');
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể cập nhật tên';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+                });
 
-    const createQr = async (data: QrData): Promise<QrResponse> => {
-        if (!accessToken) {
+                if (!response.data?.success || !Array.isArray(response.data.data)) {
+                    throw new Error('Dữ liệu danh mục từ máy chủ không hợp lệ');
+                }
+
+                return response.data.data;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể lấy danh sách danh mục');
+
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
+    // Tạo danh mục
+    const createCategory = useCallback(
+        async (data: CreateCategoryData): Promise<Category> => {
+            if (!accessToken) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            try {
+                const response = await axios.post<CreateCategoryResponse>(
+                    `${apiUrl}/categories`,
+                    {
+                        category_name: data.category_name.trim(),
+                        description: data.description?.trim() || undefined,
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${accessToken}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                toast.success(response.data.message || 'Tạo danh mục thành công');
+
+                return response.data.category;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể tạo danh mục');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
+    // Tạo đơn hàng
+    const createOrder = useCallback(
+        async (data: CreateOrderData): Promise<Order> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            try {
+                const response = await axios.post<CreateOrderResponse>(
+                    `${apiUrl}/orders/create-order`,
+                    {
+                        category_id: data.category_id,
+                        customer_name: data.customer_name.trim(),
+                        customer_phone: data.customer_phone?.trim() || undefined,
+                        customer_address: data.customer_address?.trim() || undefined,
+                        quantity: Number(data.quantity),
+                        cost_price: Number(data.cost_price),
+                        selling_price: Number(data.selling_price),
+                        order_date: data.order_date,
+                        note: data.note?.trim() || undefined,
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                const result = response.data?.order;
+
+                if (!result) {
+                    throw new Error('Dữ liệu đơn hàng từ máy chủ không hợp lệ');
+                }
+
+                toast.success(response.data.message || 'Tạo đơn hàng thành công');
+
+                return result;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err)) {
+                    console.error('[CREATE ORDER ERROR]', {
+                        status: err.response?.status,
+                        response: err.response?.data,
+                        requestUrl: err.config?.url,
+                        authorizationSent: Boolean(err.config?.headers?.Authorization),
+                        tokenExists: Boolean(localStorage.getItem('accessToken')),
+                    });
+                }
+
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể tạo đơn hàng. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
+    // Lấy toàn bộ đơn hàng
+    const getAllOrders = useCallback(async (): Promise<Order[]> => {
+        const token = localStorage.getItem('accessToken') || accessToken;
+
+        if (!token) {
             throw new Error('Vui lòng đăng nhập');
         }
+
+        if (!apiUrl) {
+            throw new Error('Chưa cấu hình địa chỉ API');
+        }
+
         try {
-            const response = await axios.post(`${apiUrl}/qr/create`, data, {
+            const response = await axios.get<GetAllOrdersResponse>(`${apiUrl}/orders/get-all-orders`, {
                 headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
+                    Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
             });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Lỗi khi tạo QR, vui lòng thử lại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
 
-    const getUserQr = async (): Promise<QrResponse[]> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.get(`${apiUrl}/qr/my-qrs`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            const qrList = response.data;
-            if (!Array.isArray(qrList) || qrList.length === 0) {
-                throw new Error('Không tìm thấy mã QR');
+            if (!Array.isArray(response.data?.orders)) {
+                throw new Error('Dữ liệu danh sách đơn hàng từ máy chủ không hợp lệ');
             }
-            return qrList;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : '';
-            throw new Error(errorMessage);
-        }
-    };
 
-    const getUserQrPublic = async (userId: number): Promise<QrResponse[]> => {
-        try {
-            const response = await axios.get(`${apiUrl}/qr/public/qrs/${userId}`, {
-                headers: {
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            const qrList = response.data;
-            if (!Array.isArray(qrList) || qrList.length === 0) {
-                throw new Error('Không tìm thấy mã QR');
+            return response.data.orders;
+        } catch (err: unknown) {
+            if (axios.isAxiosError(err) && err.response?.status === 401) {
+                logout();
             }
-            return qrList; // Return the full array of QR codes
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : '';
 
-            throw new Error(errorMessage);
-        }
-    };
+            const message = getErrorMessage(err, 'Không thể lấy danh sách đơn hàng. Vui lòng thử lại.');
 
-    const updateQrStatus = async (qrId: number, status: 'ACTIVE' | 'SUCCESS'): Promise<QrResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
+            throw new Error(message);
         }
-        try {
-            const response = await axios.patch(
-                `${apiUrl}/qr/${qrId}/status`,
-                { status },
-                {
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        'ngrok-skip-browser-warning': 'true',
-                        'Content-Type': 'application/json',
-                    },
-                }
-            );
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Lỗi khi cập nhật trạng thái QR, vui lòng thử lại';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
+    }, [accessToken, getErrorMessage, logout]);
 
-    const submitPostError = async (errorMessage: string): Promise<SubmitErrorResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.post(
-                `${apiUrl}/error-feedback/submit`,
-                { errorMessage },
-                {
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        'ngrok-skip-browser-warning': 'true',
-                    },
-                }
-            );
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể gửi phản hồi';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const getAllErrorFeedback = async (): Promise<ErrorFeedbackResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.get(`${apiUrl}/error-feedback/all-error-feedback`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy danh sách phản hồi lỗi';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const updateErrorFeedbackStatus = async (feedbackId: number, status: string, resolutionNotes?: string) => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            await axios.patch(
-                `${apiUrl}/error-feedback/${feedbackId}`,
-                { status, resolutionNotes },
-                {
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        'ngrok-skip-browser-warning': 'true',
-                    },
-                }
-            );
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể cập nhật trạng thái phản hồi';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const getUserErrorFeedback = async (): Promise<ErrorFeedbackResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.get(`${apiUrl}/error-feedback/user-feedbacks`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể lấy danh sách phản hồi lỗi của người dùng';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const checkDiscountEligibility = async (): Promise<DiscountEligibilityResponse> => {
-        if (!accessToken) {
-            throw new Error('Vui lòng đăng nhập');
-        }
-        try {
-            const response = await axios.get(`${apiUrl}/users/check-discount-eligibility`, {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'ngrok-skip-browser-warning': 'true',
-                },
-            });
-            return response.data;
-        } catch (err: unknown) {
-            const axiosError = err as AxiosErrorResponse;
-            const errorMessage =
-                axiosError.response?.data?.message && typeof axiosError.response.data.message === 'string'
-                    ? axiosError.response.data.message
-                    : 'Không thể kiểm tra điều kiện ưu đãi';
-            showToastError(errorMessage);
-            throw new Error(errorMessage);
-        }
-    };
-
-    const value = {
+    const value: ApiContextType = {
         accessToken,
         login,
         register,
+        logout,
         getUserProfile,
         createCategory,
         getCategories,
-        createTemplate,
-        getTemplates,
-        saveCard,
-        getUserTemplates,
-        getGuestAndCard,
-        fetchAuthParams,
-        updateUserName,
-        createQr,
-        getUserQr,
-        getUserQrPublic,
-        updateQrStatus,
-        submitPostError,
-        getAllErrorFeedback,
-        updateErrorFeedbackStatus,
-        getUserErrorFeedback,
-        checkDiscountEligibility,
+        createOrder,
+        getAllOrders,
     };
 
     return <ApiContext.Provider value={value}>{isReady ? children : null}</ApiContext.Provider>;
 };
 
-export function useApi() {
+export function useApi(): ApiContextType {
     const context = useContext(ApiContext);
+
     if (!context) {
         throw new Error('useApi must be used within an ApiProvider');
     }
+
     return context;
 }
