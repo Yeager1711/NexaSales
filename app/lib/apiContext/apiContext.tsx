@@ -159,6 +159,14 @@ export interface GetAllOrdersResponse {
     orders: Order[];
 }
 
+export interface DeleteOrderResponse {
+    message: string;
+    order: {
+        order_id: string;
+        order_code: string;
+    };
+}
+
 interface ApiContextType {
     accessToken: string | null;
     login: (data: LoginData) => Promise<LoginResponse>;
@@ -169,6 +177,7 @@ interface ApiContextType {
     createCategory: (data: CreateCategoryData) => Promise<Category>;
     createOrder: (data: CreateOrderData) => Promise<Order>;
     getAllOrders: () => Promise<Order[]>;
+    deleteOrder: (orderId: string) => Promise<DeleteOrderResponse>;
 }
 
 const ApiContext = createContext<ApiContextType | undefined>(undefined);
@@ -517,6 +526,54 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
     }, [accessToken, getErrorMessage, logout]);
 
+    // Xóa đơn hàng
+    const deleteOrder = useCallback(
+        async (orderId: string): Promise<DeleteOrderResponse> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            if (!orderId?.trim()) {
+                throw new Error('Mã đơn hàng không hợp lệ');
+            }
+
+            try {
+                const response = await axios.delete<DeleteOrderResponse>(
+                    `${apiUrl}/orders/delete-order/${encodeURIComponent(orderId.trim())}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                if (!response.data?.order?.order_id) {
+                    throw new Error('Dữ liệu xóa đơn hàng từ máy chủ không hợp lệ');
+                }
+
+                toast.success(response.data.message || 'Xóa đơn hàng thành công');
+
+                return response.data;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể xóa đơn hàng. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
     const value: ApiContextType = {
         accessToken,
         login,
@@ -527,6 +584,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         getCategories,
         createOrder,
         getAllOrders,
+        deleteOrder,
     };
 
     return <ApiContext.Provider value={value}>{isReady ? children : null}</ApiContext.Provider>;

@@ -24,12 +24,14 @@ import LoginPopup from './v2/login/Login';
 import { useApi, type UserProfile, type Order as ApiOrder } from './lib/apiContext/apiContext';
 import CreateCategoryPopup from './popup/CreateCategory_Popup/CreateCategoryPopup';
 import CreateOrderPopup from './popup/CreateOrder_Popup/CreateOrderPopup';
+import OrderDetails from './popup/Order_Detail/OrderDetail';
 
 type Product = string;
 type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
 type PaymentStatus = 'pending' | 'paid';
 
 interface Order {
+    orderId: string;
     id: string;
     customer: string;
     date: string;
@@ -45,13 +47,6 @@ interface Order {
     paymentStatus?: PaymentStatus;
     note?: string;
 }
-
-type TimelineStep = {
-    id: string;
-    title: string;
-    description: string;
-    icon: typeof ShoppingBag;
-};
 
 type SelectOption = {
     value: string;
@@ -74,11 +69,11 @@ function CustomSelect({
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
-    const selected = options.find((o) => o.value === value) || options[0];
+    const selected = options.find((option) => option.value === value) || options[0];
 
     useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (ref.current && !ref.current.contains(event.target as Node)) {
                 setOpen(false);
             }
         };
@@ -92,7 +87,7 @@ function CustomSelect({
             <button
                 type="button"
                 className={`${styles.selectTrigger} ${open ? styles.selectOpen : ''}`}
-                onClick={() => setOpen((prev) => !prev)}
+                onClick={() => setOpen((previous) => !previous)}
             >
                 <span className={styles.selectIcon}>{icon}</span>
                 <span className={styles.selectLabel}>{selected.label}</span>
@@ -101,18 +96,20 @@ function CustomSelect({
 
             {open && (
                 <div className={styles.dropdown}>
-                    {options.map((opt) => (
+                    {options.map((option) => (
                         <button
-                            key={opt.value}
+                            key={option.value}
                             type="button"
-                            className={`${styles.dropdownItem} ${opt.value === value ? styles.dropdownItemActive : ''}`}
+                            className={`${styles.dropdownItem} ${
+                                option.value === value ? styles.dropdownItemActive : ''
+                            }`}
                             onClick={() => {
-                                onChange(opt.value);
+                                onChange(option.value);
                                 setOpen(false);
                             }}
                         >
-                            <span>{opt.label}</span>
-                            {opt.value === value && <Check size={14} strokeWidth={2.5} />}
+                            <span>{option.label}</span>
+                            {option.value === value && <Check size={14} strokeWidth={2.5} />}
                         </button>
                     ))}
                 </div>
@@ -162,61 +159,6 @@ const statusInfo: Record<
         icon: CircleAlert,
     },
 };
-
-const paymentStatusInfo: Record<
-    PaymentStatus,
-    {
-        label: string;
-        className: string;
-        icon: typeof Clock3;
-    }
-> = {
-    pending: {
-        label: 'Chưa thu tiền',
-        className: 'paymentPending',
-        icon: Clock3,
-    },
-    paid: {
-        label: 'Đã thu tiền',
-        className: 'paymentPaid',
-        icon: CheckCircle2,
-    },
-};
-
-const timelineSteps: TimelineStep[] = [
-    {
-        id: 'ordered',
-        title: 'Đã đặt hàng',
-        description: 'Đơn hàng đã được đặt với đơn vị cung cấp.',
-        icon: ShoppingBag,
-    },
-    {
-        id: 'shipping',
-        title: 'Đang vận chuyển',
-        description: 'Đơn vị cung cấp đang vận chuyển hàng đến bạn.',
-        icon: Package,
-    },
-    {
-        id: 'received',
-        title: 'Đã nhập hàng',
-        description: 'Bạn đã nhận hàng từ đơn vị cung cấp.',
-        icon: CheckCircle2,
-    },
-    {
-        id: 'distributed',
-        title: 'Đã phân phối',
-        description: 'Bạn đã giao hàng đến nông dân.',
-        icon: Check,
-    },
-    {
-        id: 'completed',
-        title: 'Hoàn tất',
-        description: 'Đã phân phối hàng và thu đủ tiền từ nông dân.',
-        icon: CheckCircle2,
-    },
-];
-
-const statusOrder: OrderStatus[] = ['ordered', 'shipping', 'received', 'distributed', 'completed'];
 
 const statusOptions: SelectOption[] = [
     { value: 'all', label: 'Tất cả trạng thái' },
@@ -307,6 +249,7 @@ const mapApiOrder = (apiOrder: ApiOrder): Order => {
         : 'ordered';
 
     return {
+        orderId: apiOrder.order_id,
         id: apiOrder.order_code,
         customer: apiOrder.customer?.customer_name || 'Khách hàng',
         date: formatOrderDate(apiOrder.order_date),
@@ -328,33 +271,10 @@ function getCurrentStatus(order: Order) {
     return statusInfo[order.status] || statusInfo.ordered;
 }
 
-function getTimelineStepState(order: Order, stepId: string) {
-    if (order.status === 'out-of-stock') {
-        return 'upcoming';
-    }
-
-    if (order.status === 'completed') {
-        return 'completed';
-    }
-
-    const currentIndex = statusOrder.indexOf(order.status);
-    const stepIndex = statusOrder.indexOf(stepId as OrderStatus);
-
-    if (stepIndex < currentIndex) {
-        return 'completed';
-    }
-
-    if (stepIndex === currentIndex) {
-        return 'current';
-    }
-
-    return 'upcoming';
-}
-
 /* ===================== COMPONENT ===================== */
 
 export default function OrderManagement() {
-    const { accessToken, getUserProfile, logout, createCategory, getAllOrders } = useApi();
+    const { accessToken, getUserProfile, logout, createCategory, getAllOrders, deleteOrder } = useApi();
 
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [isLoadingProfile, setIsLoadingProfile] = useState(false);
@@ -368,12 +288,16 @@ export default function OrderManagement() {
     const [isOrderPopupOpen, setIsOrderPopupOpen] = useState(false);
     const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
+    const [isDeletingOrder, setIsDeletingOrder] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
     const userMenuRef = useRef<HTMLDivElement>(null);
 
     const [selectedProduct, setSelectedProduct] = useState('all');
     const [selectedStatus, setSelectedStatus] = useState('all');
     const [selectedPayment, setSelectedPayment] = useState('all');
     const [search, setSearch] = useState('');
+
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [drawerVisible, setDrawerVisible] = useState(false);
 
@@ -446,7 +370,6 @@ export default function OrderManagement() {
             setOrders(result.map(mapApiOrder));
         } catch (error) {
             console.error('[GET ALL ORDERS ERROR]', error);
-
             showToastError(error instanceof Error ? error.message : 'Không thể tải danh sách đơn hàng');
         } finally {
             setIsLoadingOrders(false);
@@ -497,7 +420,8 @@ export default function OrderManagement() {
             setIsCreatingCategory(true);
             await createCategory(data);
             setIsCategoryPopupOpen(false);
-        } catch {
+        } catch (error) {
+            console.error('[CREATE CATEGORY ERROR]', error);
         } finally {
             setIsCreatingCategory(false);
         }
@@ -519,12 +443,39 @@ export default function OrderManagement() {
 
         newOrder.product = productName || newOrder.product;
 
-        setOrders((current) => [newOrder, ...current.filter((order) => order.id !== newOrder.id)]);
+        setOrders((current) => [newOrder, ...current.filter((order) => order.orderId !== newOrder.orderId)]);
 
         setSelectedProduct('all');
         setSelectedStatus('all');
         setSelectedPayment('all');
         setSearch('');
+    };
+
+    const handleDeleteOrder = async (): Promise<void> => {
+        if (!selectedOrder || isDeletingOrder) return;
+
+        if (!accessToken) {
+            setShowDeleteConfirm(false);
+            setIsLoginOpen(true);
+            return;
+        }
+
+        try {
+            setIsDeletingOrder(true);
+
+            await deleteOrder(selectedOrder.orderId);
+
+            setOrders((current) => current.filter((order) => order.orderId !== selectedOrder.orderId));
+
+            setShowDeleteConfirm(false);
+            setDrawerVisible(false);
+            setSelectedOrder(null);
+        } catch (error) {
+            console.error('[DELETE ORDER ERROR]', error);
+            showToastError(error instanceof Error ? error.message : 'Không thể xóa đơn hàng');
+        } finally {
+            setIsDeletingOrder(false);
+        }
     };
 
     /* ---------- FILTER / LIST ---------- */
@@ -577,6 +528,7 @@ export default function OrderManagement() {
 
     const openDetails = (order: Order) => {
         setSelectedOrder(order);
+        setShowDeleteConfirm(false);
 
         requestAnimationFrame(() => {
             setDrawerVisible(true);
@@ -584,7 +536,10 @@ export default function OrderManagement() {
     };
 
     const closeDetails = () => {
+        if (isDeletingOrder) return;
+
         setDrawerVisible(false);
+        setShowDeleteConfirm(false);
 
         window.setTimeout(() => {
             setSelectedOrder(null);
@@ -596,7 +551,13 @@ export default function OrderManagement() {
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                closeDetails();
+                if (showDeleteConfirm) {
+                    if (!isDeletingOrder) {
+                        setShowDeleteConfirm(false);
+                    }
+                } else {
+                    closeDetails();
+                }
             }
         };
 
@@ -607,7 +568,7 @@ export default function OrderManagement() {
             document.removeEventListener('keydown', handleKeyDown);
             document.body.style.overflow = '';
         };
-    }, [selectedOrder]);
+    }, [selectedOrder, showDeleteConfirm, isDeletingOrder]);
 
     const resetFilters = () => {
         setSelectedProduct('all');
@@ -645,7 +606,7 @@ export default function OrderManagement() {
                                 <button
                                     type="button"
                                     className={styles.userButton}
-                                    onClick={() => setShowUserMenu((prev) => !prev)}
+                                    onClick={() => setShowUserMenu((previous) => !previous)}
                                     aria-expanded={showUserMenu}
                                 >
                                     <div className={styles.userAvatar}>
@@ -848,6 +809,7 @@ export default function OrderManagement() {
                                 onChange={(event) => setSearch(event.target.value)}
                                 placeholder="Tìm tên khách hàng, mã đơn..."
                             />
+
                             {search && (
                                 <button type="button" onClick={() => setSearch('')} aria-label="Xóa tìm kiếm">
                                     <X size={15} />
@@ -907,7 +869,7 @@ export default function OrderManagement() {
                                     <button
                                         type="button"
                                         className={styles.orderRow}
-                                        key={order.id}
+                                        key={order.orderId}
                                         onClick={() => openDetails(order)}
                                         style={{
                                             animationDelay: `${index * 55}ms`,
@@ -915,6 +877,7 @@ export default function OrderManagement() {
                                     >
                                         <div className={styles.customerCell}>
                                             <div className={styles.customerAvatar}>{order.customer.charAt(0)}</div>
+
                                             <div className={styles.customerInfo}>
                                                 <strong>{order.customer}</strong>
                                                 <span>
@@ -935,7 +898,10 @@ export default function OrderManagement() {
 
                                         <div className={styles.revenueCell}>
                                             <strong>{formatCompactMoney(order.revenue)}</strong>
-                                            <span>Giá {formatCompactMoney(order.sellingPrice)}/gói</span>
+                                            <span>
+                                                Giá {formatCompactMoney(order.sellingPrice)}
+                                                /gói
+                                            </span>
                                         </div>
 
                                         <div className={styles.profitCell}>
@@ -961,14 +927,17 @@ export default function OrderManagement() {
                                 <div className={styles.emptyIcon}>
                                     <Package size={25} />
                                 </div>
+
                                 <strong>
                                     {!accessToken ? 'Vui lòng đăng nhập để xem đơn hàng' : 'Không tìm thấy đơn hàng'}
                                 </strong>
+
                                 <p>
                                     {!accessToken
                                         ? 'Đăng nhập để tải danh sách đơn hàng từ hệ thống.'
                                         : 'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.'}
                                 </p>
+
                                 {accessToken && (
                                     <button type="button" onClick={resetFilters}>
                                         Xóa bộ lọc
@@ -1007,304 +976,20 @@ export default function OrderManagement() {
                 onSubmit={handleCreateCategory}
             />
 
-            {/* DRAWER */}
+            {/* ORDER DETAILS */}
 
-            {selectedOrder && (
-                <div
-                    className={`${styles.drawerBackdrop} ${drawerVisible ? styles.backdropVisible : ''}`}
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) {
-                            closeDetails();
-                        }
-                    }}
-                >
-                    <aside
-                        className={`${styles.drawer} ${drawerVisible ? styles.drawerVisible : ''}`}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Chi tiết đơn hàng"
-                    >
-                        <div className={styles.drawerHeader}>
-                            <div>
-                                <span className={styles.sectionEyebrow}>ORDER DETAILS</span>
-                                <h2>Chi tiết đơn hàng</h2>
-                            </div>
+            <OrderDetails
+                order={selectedOrder}
+                isOpen={drawerVisible}
+                showDeleteConfirm={showDeleteConfirm}
+                isDeleting={isDeletingOrder}
+                onClose={closeDetails}
+                onDelete={handleDeleteOrder}
+                onShowDeleteConfirm={() => setShowDeleteConfirm(true)}
+                onCancelDelete={() => setShowDeleteConfirm(false)}
+            />
 
-                            <button
-                                type="button"
-                                className={styles.closeButton}
-                                onClick={closeDetails}
-                                aria-label="Đóng chi tiết"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className={styles.drawerContent}>
-                            <div className={styles.detailIdentity}>
-                                <div className={styles.detailAvatar}>{selectedOrder.customer.charAt(0)}</div>
-
-                                <div className={styles.detailCustomer}>
-                                    <h3>{selectedOrder.customer}</h3>
-                                    <span>{selectedOrder.id}</span>
-                                </div>
-
-                                <span
-                                    className={`${styles.status} ${styles[getCurrentStatus(selectedOrder).className]}`}
-                                >
-                                    {getCurrentStatus(selectedOrder).label}
-                                </span>
-                            </div>
-
-                            <div className={styles.detailDate}>
-                                <CalendarDays size={17} />
-                                <span>Ngày đặt hàng</span>
-                                <strong>{selectedOrder.date}</strong>
-                            </div>
-
-                            <div className={styles.detailSection}>
-                                <div className={styles.detailSectionHeading}>
-                                    <span>01</span>
-                                    <h4>Tiến trình xử lý</h4>
-                                </div>
-
-                                {selectedOrder.status === 'out-of-stock' ? (
-                                    <div className={styles.outOfStockTimeline}>
-                                        <div className={styles.outOfStockIcon}>
-                                            <CircleAlert size={22} />
-                                        </div>
-
-                                        <div>
-                                            <strong>Sản phẩm đang hết hàng</strong>
-                                            <p>
-                                                Đơn hàng chưa được đặt. Tiến trình sẽ bắt đầu khi sản phẩm có hàng và
-                                                đơn được xác nhận.
-                                            </p>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className={styles.timeline}>
-                                        {timelineSteps.map((step, index) => {
-                                            const state = getTimelineStepState(selectedOrder, step.id);
-                                            const StepIcon = step.icon;
-
-                                            return (
-                                                <div
-                                                    className={`${styles.timelineItem} ${
-                                                        styles[
-                                                            `timeline${state.charAt(0).toUpperCase()}${state.slice(1)}`
-                                                        ]
-                                                    }`}
-                                                    key={step.id}
-                                                >
-                                                    <div className={styles.timelineTrack}>
-                                                        <div className={styles.timelineNode}>
-                                                            {state === 'completed' ? (
-                                                                <Check size={16} strokeWidth={2.5} />
-                                                            ) : (
-                                                                <StepIcon size={16} />
-                                                            )}
-                                                        </div>
-
-                                                        {index < timelineSteps.length - 1 && (
-                                                            <div className={styles.timelineLine} />
-                                                        )}
-                                                    </div>
-
-                                                    <div className={styles.timelineContent}>
-                                                        <div className={styles.timelineTitleRow}>
-                                                            <strong>{step.title}</strong>
-
-                                                            {state === 'completed' && (
-                                                                <span className={styles.timelineTag}>Hoàn thành</span>
-                                                            )}
-
-                                                            {state === 'current' && (
-                                                                <span className={styles.timelineCurrentTag}>
-                                                                    Hiện tại
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        <p>{step.description}</p>
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-                            </div>
-
-                            {selectedOrder.status !== 'out-of-stock' && (
-                                <div className={styles.detailSection}>
-                                    <div className={styles.detailSectionHeading}>
-                                        <span>02</span>
-                                        <h4>Tình trạng thu tiền</h4>
-                                    </div>
-
-                                    <div className={styles.financeCard}>
-                                        <div className={styles.financeRow}>
-                                            <span>Thanh toán từ nông dân</span>
-                                            <span
-                                                className={`${styles.status} ${
-                                                    styles[
-                                                        paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending']
-                                                            .className
-                                                    ]
-                                                }`}
-                                            >
-                                                {(() => {
-                                                    const PaymentIcon =
-                                                        paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending']
-                                                            .icon;
-
-                                                    return <PaymentIcon size={14} />;
-                                                })()}
-                                                {paymentStatusInfo[selectedOrder.paymentStatus ?? 'pending'].label}
-                                            </span>
-                                        </div>
-
-                                        <div className={styles.financeRow}>
-                                            <span>Lợi nhuận chênh lệch</span>
-                                            <strong>{formatMoney(selectedOrder.profit)}</strong>
-                                        </div>
-
-                                        <div className={styles.financeDivider} />
-
-                                        <p>
-                                            {selectedOrder.paymentStatus === 'paid'
-                                                ? 'Đã thu đủ tiền từ nông dân. Khoản lợi nhuận chênh lệch đã hoàn tất.'
-                                                : selectedOrder.status === 'distributed'
-                                                  ? 'Hàng đã được phân phối. Khoản lợi nhuận chênh lệch sẽ được ghi nhận khi thu đủ tiền.'
-                                                  : 'Chưa đến bước thu tiền. Khoản lợi nhuận chênh lệch sẽ được ghi nhận khi hàng được phân phối và thu đủ tiền.'}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className={styles.detailSection}>
-                                <div className={styles.detailSectionHeading}>
-                                    <span>03</span>
-                                    <h4>Thông tin sản phẩm</h4>
-                                </div>
-
-                                <div className={styles.productCard}>
-                                    <div className={styles.productIcon}>
-                                        <Package size={23} />
-                                    </div>
-
-                                    <div>
-                                        <strong>{selectedOrder.product}</strong>
-                                        <span>Sản phẩm đặt hàng</span>
-                                    </div>
-
-                                    <span className={styles.productQuantity}>
-                                        {formatQuantity(selectedOrder.quantity)} gói
-                                    </span>
-                                </div>
-
-                                <div className={styles.detailDataGrid}>
-                                    <div>
-                                        <span>Số lượng</span>
-                                        <strong>{formatQuantity(selectedOrder.quantity)} gói</strong>
-                                    </div>
-
-                                    <div>
-                                        <span>Đơn giá</span>
-                                        <strong>{formatMoney(selectedOrder.sellingPrice)}</strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className={styles.detailSection}>
-                                <div className={styles.detailSectionHeading}>
-                                    <span>04</span>
-                                    <h4>Chi tiết chênh lệch</h4>
-                                </div>
-
-                                <div className={styles.calculationCard}>
-                                    <div className={styles.calculationRow}>
-                                        <span>Số lượng chênh lệch</span>
-                                        <strong>{formatQuantity(selectedOrder.differenceQuantity)} gói</strong>
-                                    </div>
-
-                                    <div className={styles.calculationRow}>
-                                        <span>Giá chênh lệch</span>
-                                        <strong>{formatMoney(selectedOrder.differencePrice)}</strong>
-                                    </div>
-
-                                    <div className={styles.calculationDivider} />
-
-                                    <div className={styles.calculationRow}>
-                                        <span>Giá trị chênh lệch đã ghi nhận</span>
-                                        <strong>{formatMoney(selectedOrder.differenceRevenue)}</strong>
-                                    </div>
-                                </div>
-
-                                {selectedOrder.differenceQuantity * selectedOrder.differencePrice !==
-                                    selectedOrder.differenceRevenue && (
-                                    <div className={styles.warningBox}>
-                                        <CircleAlert size={17} />
-
-                                        <div>
-                                            <strong>Số liệu cần kiểm tra</strong>
-                                            <p>
-                                                {formatQuantity(selectedOrder.differenceQuantity)} gói ×{' '}
-                                                {formatMoney(selectedOrder.differencePrice)} ={' '}
-                                                {formatMoney(
-                                                    selectedOrder.differenceQuantity * selectedOrder.differencePrice
-                                                )}
-                                                , khác với giá trị chênh lệch đã nhập (
-                                                {formatMoney(selectedOrder.differenceRevenue)}).
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className={styles.detailSection}>
-                                <div className={styles.detailSectionHeading}>
-                                    <span>05</span>
-                                    <h4>Tổng kết tài chính</h4>
-                                </div>
-
-                                <div className={styles.financeCard}>
-                                    <div className={styles.financeRow}>
-                                        <span>Giá trị đơn hàng</span>
-                                        <strong>{formatMoney(selectedOrder.revenue)}</strong>
-                                    </div>
-
-                                    <div className={styles.financeRow}>
-                                        <span>Giá trị chênh lệch</span>
-                                        <strong>{formatMoney(selectedOrder.differenceRevenue)}</strong>
-                                    </div>
-
-                                    <div className={styles.financeDivider} />
-
-                                    <div className={styles.profitSummary}>
-                                        <span>Lợi nhuận</span>
-                                        <strong>+{formatMoney(selectedOrder.profit)}</strong>
-                                        <small>
-                                            {selectedOrder.status === 'out-of-stock'
-                                                ? 'Lợi nhuận dự kiến · Chưa đặt hàng'
-                                                : selectedOrder.paymentStatus === 'paid'
-                                                  ? 'Lợi nhuận đã thu'
-                                                  : 'Lợi nhuận dự kiến · Chưa thu tiền'}
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {selectedOrder.note && (
-                                <div className={styles.noteBox}>
-                                    <span>GHI CHÚ</span>
-                                    <p>{selectedOrder.note}</p>
-                                </div>
-                            )}
-                        </div>
-                    </aside>
-                </div>
-            )}
+            {/* LOGIN */}
 
             <LoginPopup
                 isOpen={isLoginOpen}
