@@ -466,13 +466,15 @@
   background: transparent;
   color: #202a26;
   font-family: inherit;
-  font-size: 1.2rem;
+  font-size: 16px;
 }
 .inputBox input::-moz-placeholder {
   color: #aab2ac;
+  font-size: 1.2rem;
 }
 .inputBox input::placeholder {
   color: #aab2ac;
+  font-size: 1.2rem;
 }
 .inputBox input:disabled {
   cursor: not-allowed;
