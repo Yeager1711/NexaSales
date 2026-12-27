@@ -167,6 +167,35 @@ export interface DeleteOrderResponse {
     };
 }
 
+export type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
+
+export interface UpdateOrderStatusData {
+    order_status: OrderStatus;
+    note?: string;
+}
+
+export interface UpdateOrderStatusResponse {
+    message: string;
+    order: {
+        order_id: string;
+        order_code: string;
+        old_status: string;
+        order_status: string;
+        payment_status: string;
+        updated_by: string;
+        updated_at: string;
+    };
+    history: OrderStatusHistory;
+}
+
+export interface ConfirmOrderPaymentResponse {
+    message: string;
+    payment_status: string;
+    paid_at?: string;
+    paid_by?: string;
+    order?: Order;
+}
+
 interface ApiContextType {
     accessToken: string | null;
     login: (data: LoginData) => Promise<LoginResponse>;
@@ -178,6 +207,8 @@ interface ApiContextType {
     createOrder: (data: CreateOrderData) => Promise<Order>;
     getAllOrders: () => Promise<Order[]>;
     deleteOrder: (orderId: string) => Promise<DeleteOrderResponse>;
+    updateOrderStatus: (orderId: string, data: UpdateOrderStatusData) => Promise<UpdateOrderStatusResponse>;
+    confirmOrderPayment: (orderId: string) => Promise<ConfirmOrderPaymentResponse>;
 }
 
 const ApiContext = createContext<ApiContextType | undefined>(undefined);
@@ -573,6 +604,108 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
         [accessToken, getErrorMessage, logout]
     );
+    // Cập nhật trạng thái đơn hàng
+    const updateOrderStatus = useCallback(
+        async (orderId: string, data: UpdateOrderStatusData): Promise<UpdateOrderStatusResponse> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            if (!orderId?.trim()) {
+                throw new Error('Mã đơn hàng không hợp lệ');
+            }
+
+            try {
+                const response = await axios.patch<UpdateOrderStatusResponse>(
+                    `${apiUrl}/orders/update-status/${encodeURIComponent(orderId.trim())}`,
+                    {
+                        order_status: data.order_status,
+                        note: data.note?.trim() || undefined,
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                if (!response.data?.order?.order_id) {
+                    throw new Error('Dữ liệu cập nhật trạng thái từ máy chủ không hợp lệ');
+                }
+
+                toast.success(response.data.message || 'Cập nhật trạng thái đơn hàng thành công');
+
+                return response.data;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể cập nhật trạng thái đơn hàng. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
+    // Xác nhận đã thu tiền đơn hàng
+    const confirmOrderPayment = useCallback(
+        async (orderId: string): Promise<ConfirmOrderPaymentResponse> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            if (!orderId?.trim()) {
+                throw new Error('Mã đơn hàng không hợp lệ');
+            }
+
+            try {
+                const response = await axios.patch<ConfirmOrderPaymentResponse>(
+                    `${apiUrl}/orders/confirm-payment/${encodeURIComponent(orderId.trim())}`,
+                    {},
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                if (response.data?.payment_status !== 'paid') {
+                    throw new Error('Máy chủ chưa xác nhận thanh toán thành công');
+                }
+
+                toast.success(response.data.message || 'Xác nhận thu tiền thành công');
+
+                return response.data;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể xác nhận thu tiền. Vui lòng thử lại.');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
 
     const value: ApiContextType = {
         accessToken,
@@ -585,6 +718,8 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createOrder,
         getAllOrders,
         deleteOrder,
+        updateOrderStatus,
+        confirmOrderPayment,
     };
 
     return <ApiContext.Provider value={value}>{isReady ? children : null}</ApiContext.Provider>;

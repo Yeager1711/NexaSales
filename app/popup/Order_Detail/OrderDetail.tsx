@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
     X,
     Package,
@@ -19,6 +20,9 @@ import {
     AlertTriangle,
 } from 'lucide-react';
 import styles from './OrderDetail.module.css';
+import { useApi } from '../../lib/apiContext/apiContext';
+
+export type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
 
 export interface OrderDetailsData {
     orderId: string;
@@ -48,6 +52,7 @@ interface OrderDetailsProps {
     onDelete: () => Promise<void>;
     onShowDeleteConfirm: () => void;
     onCancelDelete: () => void;
+    onPaymentUpdated?: (orderId: string, paymentStatus: string) => void;
 }
 
 const formatCurrency = (value?: number) => `${(value || 0).toLocaleString('vi-VN')}đ`;
@@ -98,14 +103,6 @@ const statusIcons = {
     'out-of-stock': Ban,
 };
 
-const statusDescriptions: Record<string, string> = {
-    ordered: 'Đơn hàng đã được tạo trên hệ thống.',
-    shipping: 'Đơn hàng đang được vận chuyển đến bạn.',
-    received: 'Bạn đã nhận được hàng.',
-    distributed: 'Hàng đã được phân phối đến khách hàng.',
-    completed: 'Đơn hàng đã hoàn tất và đã thu tiền.',
-};
-
 export default function OrderDetails({
     order,
     isOpen,
@@ -115,16 +112,103 @@ export default function OrderDetails({
     onDelete,
     onShowDeleteConfirm,
     onCancelDelete,
+    onPaymentUpdated,
 }: OrderDetailsProps) {
+    const { updateOrderStatus, confirmOrderPayment } = useApi();
+
+    const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+    const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
+
+    const [currentStatus, setCurrentStatus] = useState<OrderStatus | undefined>(
+        order?.status as OrderStatus | undefined
+    );
+
+    const [currentPaymentStatus, setCurrentPaymentStatus] = useState(order?.paymentStatus || 'pending');
+
+    useEffect(() => {
+        setCurrentStatus(order?.status as OrderStatus | undefined);
+        setCurrentPaymentStatus(order?.paymentStatus || 'pending');
+    }, [order?.orderId, order?.status, order?.paymentStatus]);
+
     if (!isOpen || !order) return null;
 
-    const currentStatusIndex = statusSteps.findIndex((step) => step.key === order.status);
+    const currentStatusIndex = statusSteps.findIndex((step) => step.key === currentStatus);
 
-    const isOutOfStock = order.status === 'out-of-stock';
+    const isOutOfStock = currentStatus === 'out-of-stock';
+    const isCompleted = currentStatus === 'completed';
 
-    const StatusIcon = statusIcons[order.status as keyof typeof statusIcons];
+    const StatusIcon = statusIcons[currentStatus as keyof typeof statusIcons];
 
     const completedSteps = currentStatusIndex >= 0 ? currentStatusIndex : -1;
+
+    const nextStatus = currentStatusIndex >= 0 ? statusSteps[currentStatusIndex + 1] : undefined;
+
+    const isPaid = currentPaymentStatus === 'paid';
+
+    const canChangeStatus =
+        !isOutOfStock &&
+        !isCompleted &&
+        !!nextStatus &&
+        !isUpdatingStatus &&
+        !isConfirmingPayment &&
+        (nextStatus.key !== 'completed' || isPaid);
+
+    const canConfirmPayment = currentStatus === 'distributed' && !isPaid && !isConfirmingPayment && !isUpdatingStatus;
+
+    const handleChangeStatus = async (): Promise<void> => {
+        if (!nextStatus || !canChangeStatus || !order.orderId) return;
+
+        try {
+            setIsUpdatingStatus(true);
+
+            const result = await updateOrderStatus(order.orderId, {
+                order_status: nextStatus.key as OrderStatus,
+            });
+
+            const updatedStatus = result.order.order_status as OrderStatus;
+
+            setCurrentStatus(updatedStatus);
+        } catch (error) {
+            console.error('[UPDATE ORDER STATUS ERROR]', error);
+        } finally {
+            setIsUpdatingStatus(false);
+        }
+    };
+
+    const handleConfirmPayment = async (): Promise<void> => {
+        if (!canConfirmPayment || !order.orderId) return;
+
+        try {
+            setIsConfirmingPayment(true);
+
+            // Bước 1: Xác nhận đã thu tiền
+            const paymentResult = await confirmOrderPayment(order.orderId);
+
+            if (paymentResult.payment_status !== 'paid') {
+                throw new Error('Backend chưa xác nhận đơn hàng đã thu tiền.');
+            }
+
+            setCurrentPaymentStatus('paid');
+            onPaymentUpdated?.(order.orderId, 'paid');
+
+            // Bước 2: Tự động chuyển đơn hàng sang Hoàn tất
+            const statusResult = await updateOrderStatus(order.orderId, {
+                order_status: 'completed',
+            });
+
+            const updatedStatus = statusResult.order.order_status as OrderStatus;
+
+            if (updatedStatus !== 'completed') {
+                throw new Error('Chưa thể cập nhật trạng thái đơn hàng thành Hoàn tất.');
+            }
+
+            setCurrentStatus(updatedStatus);
+        } catch (error) {
+            console.error('[CONFIRM PAYMENT AND COMPLETE ORDER ERROR]', error);
+        } finally {
+            setIsConfirmingPayment(false);
+        }
+    };
 
     return (
         <div className={`${styles.drawerBackdrop} ${styles.backdropVisible}`} onClick={onClose}>
@@ -160,13 +244,13 @@ export default function OrderDetails({
                             className={`${styles.status} ${
                                 isOutOfStock
                                     ? styles.statusOutOfStock
-                                    : order.status === 'ordered'
+                                    : currentStatus === 'ordered'
                                       ? styles.statusOrdered
                                       : ''
                             }`}
                         >
                             {StatusIcon && <StatusIcon size={15} strokeWidth={2.2} />}
-                            {statusLabels[order.status || ''] || 'Chưa xác định'}
+                            {statusLabels[currentStatus || ''] || 'Chưa xác định'}
                         </div>
                     </div>
 
@@ -196,10 +280,10 @@ export default function OrderDetails({
                         ) : (
                             <div className={styles.timeline}>
                                 {statusSteps.map((step, index) => {
-                                    const isCompleted = index < completedSteps;
+                                    const isStepCompleted = index < completedSteps;
                                     const isCurrent = index === currentStatusIndex;
 
-                                    const itemClass = isCompleted
+                                    const itemClass = isStepCompleted
                                         ? styles.timelineCompleted
                                         : isCurrent
                                           ? styles.timelineCurrent
@@ -209,7 +293,7 @@ export default function OrderDetails({
                                         <div key={step.key} className={`${styles.timelineItem} ${itemClass}`}>
                                             <div className={styles.timelineTrack}>
                                                 <div className={styles.timelineNode}>
-                                                    {isCompleted ? (
+                                                    {isStepCompleted ? (
                                                         <Check size={15} />
                                                     ) : isCurrent ? (
                                                         <Clock3 size={15} />
@@ -227,7 +311,7 @@ export default function OrderDetails({
                                                 <div className={styles.timelineTitleRow}>
                                                     <strong>{step.label}</strong>
 
-                                                    {isCompleted && (
+                                                    {isStepCompleted && (
                                                         <span className={styles.timelineTag}>Đã hoàn thành</span>
                                                     )}
 
@@ -244,11 +328,93 @@ export default function OrderDetails({
                             </div>
                         )}
 
+                        {!isOutOfStock && !isCompleted && (
+                            <div className={styles.statusAction}>
+                                {nextStatus && (
+                                    <>
+                                        {nextStatus.key === 'completed' && !isPaid && (
+                                            <div className={styles.statusWarning}>
+                                                <AlertTriangle size={16} />
+                                                <span>Bạn cần xác nhận đã thu tiền trước khi hoàn tất đơn hàng.</span>
+                                            </div>
+                                        )}
+
+                                        {nextStatus.key !== 'completed' && (
+                                            <button
+                                                type="button"
+                                                className={styles.changeStatusButton}
+                                                onClick={() => void handleChangeStatus()}
+                                                disabled={!canChangeStatus}
+                                            >
+                                                {isUpdatingStatus ? (
+                                                    <LoaderCircle size={17} className={styles.statusSpinner} />
+                                                ) : (
+                                                    <CheckCircle2 size={17} />
+                                                )}
+
+                                                {isUpdatingStatus
+                                                    ? 'Đang cập nhật...'
+                                                    : `Chuyển sang ${nextStatus.label}`}
+                                            </button>
+                                        )}
+                                    </>
+                                )}
+                            </div>
+                        )}
+
                         <div className={styles.financeCard}>
                             <div className={styles.financeRow}>
-                                <span>Trạng thái thanh toán</span>
-                                <strong>{order.paymentStatus === 'paid' ? 'Đã thu tiền' : 'Chưa thu tiền'}</strong>
+                                <span>Số tiền cần thu</span>
+                                <strong>{formatCurrency(order.revenue)}</strong>
                             </div>
+
+                            <div className={styles.financeDivider} />
+
+                            <div className={styles.financeRow}>
+                                <span>Trạng thái thanh toán</span>
+
+                                <strong className={isPaid ? styles.paymentPaid : styles.paymentPending}>
+                                    {isPaid ? 'Đã thu tiền' : 'Chưa thu tiền'}
+                                </strong>
+                            </div>
+
+                            {!isPaid && (
+                                <div className={styles.paymentAction}>
+                                    {currentStatus === 'distributed' ? (
+                                        <>
+                                            <p>Vui lòng kiểm tra đã nhận đủ tiền từ khách hàng trước khi xác nhận.</p>
+
+                                            <button
+                                                type="button"
+                                                className={styles.confirmPaymentButton}
+                                                onClick={() => void handleConfirmPayment()}
+                                                disabled={!canConfirmPayment}
+                                            >
+                                                {isConfirmingPayment ? (
+                                                    <LoaderCircle size={17} className={styles.statusSpinner} />
+                                                ) : (
+                                                    <CheckCircle2 size={17} />
+                                                )}
+
+                                                {isConfirmingPayment
+                                                    ? 'Đang xác nhận và hoàn tất đơn hàng...'
+                                                    : 'Xác nhận đã thu tiền'}
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <p>Bạn có thể xác nhận thu tiền sau khi đơn hàng đã được phân phối.</p>
+                                    )}
+                                </div>
+                            )}
+
+                            {isPaid && (
+                                <div className={styles.paymentSuccess}>
+                                    <CheckCircle2 size={17} />
+                                    {isCompleted
+                                        ? 'Đơn hàng đã thu tiền và hoàn tất.'
+                                        : 'Đã xác nhận thu tiền thành công.'}
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -340,7 +506,7 @@ export default function OrderDetails({
                     {order.note && (
                         <div className={styles.detailSection}>
                             <div className={styles.detailSectionHeading}>
-                                <span>04</span>
+                                <span>05</span>
                                 <h4>Ghi chú</h4>
                             </div>
 
