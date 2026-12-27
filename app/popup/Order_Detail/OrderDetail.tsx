@@ -176,94 +176,9 @@ export default function OrderDetails({
                         <strong>{order.date}</strong>
                     </div>
 
-                    <section className={styles.detailSection}>
+                    <div className={styles.detailSection}>
                         <div className={styles.detailSectionHeading}>
                             <span>01</span>
-                            <h4>Thông tin sản phẩm</h4>
-                        </div>
-
-                        <div className={styles.productCard}>
-                            <div className={styles.productIcon}>
-                                <Package size={22} />
-                            </div>
-
-                            <div>
-                                <span>Sản phẩm</span>
-                                <strong>{order.product}</strong>
-                            </div>
-
-                            <div className={styles.productQuantity}>
-                                {order.quantity.toLocaleString('vi-VN')} sản phẩm
-                            </div>
-                        </div>
-
-                        <div className={styles.detailDataGrid}>
-                            <div>
-                                <span>Số lượng</span>
-                                <strong>{order.quantity.toLocaleString('vi-VN')}</strong>
-                            </div>
-
-                            <div>
-                                <span>Giá bán</span>
-                                <strong>{formatCurrency(order.sellingPrice)}</strong>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section className={styles.detailSection}>
-                        <div className={styles.detailSectionHeading}>
-                            <span>02</span>
-                            <h4>Chi tiết doanh thu</h4>
-                        </div>
-
-                        <div className={styles.calculationCard}>
-                            <div className={styles.calculationRow}>
-                                <span>Doanh thu bán hàng</span>
-                                <strong>{formatCurrency(order.revenue)}</strong>
-                            </div>
-
-                            <div className={styles.calculationRow}>
-                                <span>Số lượng chênh lệch</span>
-                                <strong>{(order.differenceQuantity || 0).toLocaleString('vi-VN')}</strong>
-                            </div>
-
-                            <div className={styles.calculationRow}>
-                                <span>Giá chênh lệch</span>
-                                <strong>{formatCurrency(order.differencePrice)}</strong>
-                            </div>
-
-                            <div className={styles.calculationRow}>
-                                <span>Doanh thu chênh lệch</span>
-                                <strong>{formatCurrency(order.differenceRevenue)}</strong>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section className={styles.detailSection}>
-                        <div className={styles.detailSectionHeading}>
-                            <span>03</span>
-                            <h4>Tổng kết tài chính</h4>
-                        </div>
-
-                        <div className={styles.financeCard}>
-                            <div className={styles.financeRow}>
-                                <span>Doanh thu</span>
-                                <strong>{formatCurrency(order.revenue)}</strong>
-                            </div>
-
-                            <div className={styles.financeDivider} />
-
-                            <div className={styles.profitSummary}>
-                                <span>Lợi nhuận đơn hàng</span>
-                                <strong>{formatCurrency(order.profit)}</strong>
-                                <small>Khoản chênh lệch thu được từ đơn hàng.</small>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section className={styles.detailSection}>
-                        <div className={styles.detailSectionHeading}>
-                            <span>04</span>
                             <h4>Trạng thái đơn hàng</h4>
                         </div>
 
@@ -335,12 +250,97 @@ export default function OrderDetails({
                                 <strong>{order.paymentStatus === 'paid' ? 'Đã thu tiền' : 'Chưa thu tiền'}</strong>
                             </div>
                         </div>
-                    </section>
+                    </div>
+
+                    <div className={styles.detailSection}>
+                        <div className={styles.detailSectionHeading}>
+                            <span>02</span>
+                            <h4>Thông tin sản phẩm</h4>
+                        </div>
+
+                        <div className={styles.productCard}>
+                            <div className={styles.productIcon}>
+                                <Package size={22} />
+                            </div>
+
+                            <div>
+                                <span>Sản phẩm</span>
+                                <strong>{order.product}</strong>
+                            </div>
+
+                            <div className={styles.productQuantity}>
+                                {order.quantity.toLocaleString('vi-VN')} sản phẩm
+                            </div>
+                        </div>
+
+                        <div className={styles.detailDataGrid}>
+                            <div>
+                                <span>Số lượng</span>
+                                <strong>{order.quantity.toLocaleString('vi-VN')}</strong>
+                            </div>
+
+                            <div>
+                                <span>Giá bán</span>
+                                <strong>{formatCurrency(order.sellingPrice)}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles.detailSection}>
+                        <div className={styles.detailSectionHeading}>
+                            <span>03</span>
+                            <h4>Chi tiết doanh thu</h4>
+                        </div>
+
+                        <div className={styles.calculationCard}>
+                            <div className={styles.calculationRow}>
+                                <span>Doanh thu bán hàng</span>
+                                <strong>{formatCurrency(order.revenue)}</strong>
+                            </div>
+
+                            <div className={styles.calculationRow}>
+                                <span>Số lượng chênh lệch</span>
+                                <strong>{(order.differenceQuantity || 0).toLocaleString('vi-VN')}</strong>
+                            </div>
+
+                            <div className={styles.calculationRow}>
+                                <span>Giá chênh lệch</span>
+                                <strong>{formatCurrency(order.differencePrice)}</strong>
+                            </div>
+
+                            <div className={styles.calculationRow}>
+                                <span>Doanh thu chênh lệch</span>
+                                <strong>{formatCurrency(order.differenceRevenue)}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={styles.detailSection}>
+                        <div className={styles.detailSectionHeading}>
+                            <span>04</span>
+                            <h4>Tổng kết tài chính</h4>
+                        </div>
+
+                        <div className={styles.financeCard}>
+                            <div className={styles.financeRow}>
+                                <span>Doanh thu</span>
+                                <strong>{formatCurrency(order.revenue)}</strong>
+                            </div>
+
+                            <div className={styles.financeDivider} />
+
+                            <div className={styles.profitSummary}>
+                                <span>Lợi nhuận đơn hàng</span>
+                                <strong>{formatCurrency(order.profit)}</strong>
+                                <small>Khoản chênh lệch thu được từ đơn hàng.</small>
+                            </div>
+                        </div>
+                    </div>
 
                     {order.note && (
-                        <section className={styles.detailSection}>
+                        <div className={styles.detailSection}>
                             <div className={styles.detailSectionHeading}>
-                                <span>05</span>
+                                <span>04</span>
                                 <h4>Ghi chú</h4>
                             </div>
 
@@ -348,10 +348,10 @@ export default function OrderDetails({
                                 <span>GHI CHÚ ĐƠN HÀNG</span>
                                 <p>{order.note}</p>
                             </div>
-                        </section>
+                        </div>
                     )}
 
-                    <section className={styles.deleteOrderArea}>
+                    <div className={styles.deleteOrderArea}>
                         {!showDeleteConfirm ? (
                             <button
                                 type="button"
@@ -413,7 +413,7 @@ export default function OrderDetails({
                                 </div>
                             </div>
                         )}
-                    </section>
+                    </div>
                 </div>
             </div>
         </div>

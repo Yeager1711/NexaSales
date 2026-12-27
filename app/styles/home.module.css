@@ -555,12 +555,14 @@
   border: 0;
   outline: 0;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 16px;
 }
 .searchBox input::-moz-placeholder {
+  font-size: 1.3rem;
   color: #a3aaa4;
 }
 .searchBox input::placeholder {
+  font-size: 1.3rem;
   color: #a3aaa4;
 }
 .searchBox button {

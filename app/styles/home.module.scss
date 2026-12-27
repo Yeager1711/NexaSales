@@ -600,9 +600,10 @@ $white: #ffffff;
     border: 0;
     outline: 0;
     font-family: inherit;
-    font-size: 1.3rem;
+    font-size: 16px;
 
     &::placeholder {
+    font-size: 1.3rem;
       color: #a3aaa4;
     }
   }
