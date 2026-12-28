@@ -603,7 +603,7 @@ $white: #ffffff;
     font-size: 16px;
 
     &::placeholder {
-    font-size: 1.3rem;
+      font-size: 1.3rem;
       color: #a3aaa4;
     }
   }
@@ -1382,20 +1382,95 @@ $white: #ffffff;
   }
 }
 
+
 @media (max-width: 850px) {
-  .page {
-    padding: 3rem 2rem;
-  }
-
   .orderList {
-    overflow-x: auto;
+    overflow: hidden;
   }
 
-  .listHeader,
+  .listHeader {
+    display: none;
+  }
+
   .orderRow {
-    min-width: 105rem;
+    position: relative;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem 1rem;
+    padding: 1.6rem;
+  }
+
+  .customerCell {
+    grid-column: 1 / -1;
+    padding-right: 4rem;
+  }
+
+  .dateCell {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+
+    &::before {
+      content: "Ngày đặt";
+      width: 100%;
+      color: $muted;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+  }
+
+  .quantityCell,
+  .revenueCell,
+  .profitCell {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    strong,
+    span {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .quantityCell::before,
+  .revenueCell::before,
+  .profitCell::before {
+    display: block;
+    margin-bottom: .2rem;
+    color: $muted;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .quantityCell::before {
+    content: "Số lượng";
+  }
+
+  .revenueCell::before {
+    content: "Doanh thu";
+  }
+
+  .profitCell::before {
+    content: "Lợi nhuận";
+  }
+
+  .statusCell {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .rowArrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .listFooter {
+    flex-wrap: wrap;
   }
 }
+
 
 @media (max-width: 700px) {
   .orderHeadingActions {

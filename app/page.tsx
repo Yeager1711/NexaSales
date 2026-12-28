@@ -161,7 +161,6 @@ const statusInfo: Record<
 };
 
 const statusOptions: SelectOption[] = [
-    { value: 'all', label: 'Tất cả trạng thái' },
     { value: 'ordered', label: 'Đã đặt hàng' },
     { value: 'shipping', label: 'Đang vận chuyển' },
     { value: 'received', label: 'Đã nhập hàng' },
@@ -294,7 +293,7 @@ export default function OrderManagement() {
     const userMenuRef = useRef<HTMLDivElement>(null);
 
     const [selectedProduct, setSelectedProduct] = useState('all');
-    const [selectedStatus, setSelectedStatus] = useState('all');
+    const [selectedStatus, setSelectedStatus] = useState('ordered');
     const [selectedPayment, setSelectedPayment] = useState('all');
     const [search, setSearch] = useState('');
 
@@ -446,7 +445,7 @@ export default function OrderManagement() {
         setOrders((current) => [newOrder, ...current.filter((order) => order.orderId !== newOrder.orderId)]);
 
         setSelectedProduct('all');
-        setSelectedStatus('all');
+        setSelectedStatus('ordered');
         setSelectedPayment('all');
         setSearch('');
     };
@@ -487,16 +486,18 @@ export default function OrderManagement() {
             .filter((order) => {
                 const matchesProduct = selectedProduct === 'all' || order.product === selectedProduct;
 
-                const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
+                const matchesStatus = order.status === selectedStatus;
 
                 const matchesPayment = selectedPayment === 'all' || order.paymentStatus === selectedPayment;
+
+                const matchesOutOfStock = selectedPayment !== 'pending' || order.status !== 'out-of-stock';
 
                 const matchesSearch =
                     order.customer.toLowerCase().includes(keyword) ||
                     order.id.toLowerCase().includes(keyword) ||
                     order.product.toLowerCase().includes(keyword);
 
-                return matchesProduct && matchesStatus && matchesPayment && matchesSearch;
+                return matchesProduct && matchesStatus && matchesPayment && matchesOutOfStock && matchesSearch;
             })
             .sort((a, b) => parseOrderDate(b.date) - parseOrderDate(a.date));
     }, [orders, selectedProduct, selectedStatus, selectedPayment, search]);
@@ -572,7 +573,7 @@ export default function OrderManagement() {
 
     const resetFilters = () => {
         setSelectedProduct('all');
-        setSelectedStatus('all');
+        setSelectedStatus('ordered');
         setSelectedPayment('all');
         setSearch('');
     };

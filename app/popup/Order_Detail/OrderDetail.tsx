@@ -18,6 +18,7 @@ import {
     Ban,
     Clock3,
     AlertTriangle,
+    ClipboardList,
 } from 'lucide-react';
 import styles from './OrderDetail.module.css';
 import { useApi } from '../../lib/apiContext/apiContext';
@@ -45,6 +46,7 @@ export interface OrderDetailsData {
 
 interface OrderDetailsProps {
     order: OrderDetailsData | null;
+    orders?: OrderDetailsData[];
     isOpen: boolean;
     showDeleteConfirm: boolean;
     isDeleting: boolean;
@@ -105,6 +107,7 @@ const statusIcons = {
 
 export default function OrderDetails({
     order,
+    orders = [],
     isOpen,
     showDeleteConfirm,
     isDeleting,
@@ -118,6 +121,7 @@ export default function OrderDetails({
 
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
     const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
+    const [showOutOfStockOrders, setShowOutOfStockOrders] = useState(false);
 
     const [currentStatus, setCurrentStatus] = useState<OrderStatus | undefined>(
         order?.status as OrderStatus | undefined
@@ -128,7 +132,16 @@ export default function OrderDetails({
     useEffect(() => {
         setCurrentStatus(order?.status as OrderStatus | undefined);
         setCurrentPaymentStatus(order?.paymentStatus || 'pending');
+        setShowOutOfStockOrders(false);
     }, [order?.orderId, order?.status, order?.paymentStatus]);
+
+    const relatedOutOfStockOrders = order
+        ? orders.filter(
+              (item) =>
+                  item.status === 'out-of-stock' &&
+                  item.product.trim().toLowerCase() === order.product.trim().toLowerCase()
+          )
+        : [];
 
     if (!isOpen || !order) return null;
 
@@ -181,7 +194,6 @@ export default function OrderDetails({
         try {
             setIsConfirmingPayment(true);
 
-            // Bước 1: Xác nhận đã thu tiền
             const paymentResult = await confirmOrderPayment(order.orderId);
 
             if (paymentResult.payment_status !== 'paid') {
@@ -191,7 +203,6 @@ export default function OrderDetails({
             setCurrentPaymentStatus('paid');
             onPaymentUpdated?.(order.orderId, 'paid');
 
-            // Bước 2: Tự động chuyển đơn hàng sang Hoàn tất
             const statusResult = await updateOrderStatus(order.orderId, {
                 order_status: 'completed',
             });
@@ -518,70 +529,168 @@ export default function OrderDetails({
                     )}
 
                     <div className={styles.deleteOrderArea}>
-                        {!showDeleteConfirm ? (
-                            <button
-                                type="button"
-                                className={styles.deleteOrderButton}
-                                onClick={onShowDeleteConfirm}
-                                disabled={isDeleting}
-                            >
-                                <Trash2 size={17} />
-                                Xóa đơn hàng
-                            </button>
-                        ) : (
-                            <div className={styles.deleteConfirmBackdrop}>
-                                <div className={styles.deleteConfirmModal} onClick={(event) => event.stopPropagation()}>
-                                    <div className={styles.deleteConfirmIcon}>
-                                        <CircleAlert size={24} />
-                                    </div>
+                        <div className={styles.orderFooterActions}>
+                            {isOutOfStock && !showDeleteConfirm && (
+                                <button
+                                    type="button"
+                                    className={styles.availableStockButton}
+                                    onClick={() => setShowOutOfStockOrders(true)}
+                                    disabled={isDeleting}
+                                >
+                                    <ClipboardList size={17} />
+                                    Đã có hàng
+                                    <span>{relatedOutOfStockOrders.length}</span>
+                                </button>
+                            )}
 
-                                    <div className={styles.deleteConfirmContent}>
-                                        <h3>Xác nhận xóa đơn hàng?</h3>
-                                        <p>
-                                            Đơn hàng {order.id} sẽ bị xóa khỏi hệ thống. Bạn không thể hoàn tác thao tác
-                                            này.
-                                        </p>
-                                    </div>
+                            {!showDeleteConfirm ? (
+                                <button
+                                    type="button"
+                                    className={styles.deleteOrderButton}
+                                    onClick={onShowDeleteConfirm}
+                                    disabled={isDeleting}
+                                >
+                                    <Trash2 size={17} />
+                                    Xóa đơn hàng
+                                </button>
+                            ) : (
+                                <div className={styles.deleteConfirmBackdrop}>
+                                    <div
+                                        className={styles.deleteConfirmModal}
+                                        onClick={(event) => event.stopPropagation()}
+                                    >
+                                        <div className={styles.deleteConfirmIcon}>
+                                            <CircleAlert size={24} />
+                                        </div>
 
-                                    <div className={styles.deleteConfirmInfo}>
-                                        <span>Mã đơn hàng</span>
-                                        <strong>{order.id}</strong>
+                                        <div className={styles.deleteConfirmContent}>
+                                            <h3>Xác nhận xóa đơn hàng?</h3>
+                                            <p>
+                                                Đơn hàng {order.id} sẽ bị xóa khỏi hệ thống. Bạn không thể hoàn tác thao
+                                                tác này.
+                                            </p>
+                                        </div>
 
-                                        <span>Khách hàng</span>
-                                        <strong>{order.customer}</strong>
-                                    </div>
+                                        <div className={styles.deleteConfirmInfo}>
+                                            <span>Mã đơn hàng</span>
+                                            <strong>{order.id}</strong>
 
-                                    <div className={styles.deleteConfirmActions}>
-                                        <button
-                                            type="button"
-                                            className={styles.deleteCancelButton}
-                                            onClick={onCancelDelete}
-                                            disabled={isDeleting}
-                                        >
-                                            Hủy
-                                        </button>
+                                            <span>Khách hàng</span>
+                                            <strong>{order.customer}</strong>
+                                        </div>
 
-                                        <button
-                                            type="button"
-                                            className={styles.deleteConfirmButton}
-                                            onClick={() => void onDelete()}
-                                            disabled={isDeleting}
-                                        >
-                                            {isDeleting ? (
-                                                <LoaderCircle size={16} className={styles.deleteSpinner} />
-                                            ) : (
-                                                <CheckCircle2 size={16} />
-                                            )}
+                                        <div className={styles.deleteConfirmActions}>
+                                            <button
+                                                type="button"
+                                                className={styles.deleteCancelButton}
+                                                onClick={onCancelDelete}
+                                                disabled={isDeleting}
+                                            >
+                                                Hủy
+                                            </button>
 
-                                            {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
-                                        </button>
+                                            <button
+                                                type="button"
+                                                className={styles.deleteConfirmButton}
+                                                onClick={() => void onDelete()}
+                                                disabled={isDeleting}
+                                            >
+                                                {isDeleting ? (
+                                                    <LoaderCircle size={16} className={styles.deleteSpinner} />
+                                                ) : (
+                                                    <CheckCircle2 size={16} />
+                                                )}
+
+                                                {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
+
+            {showOutOfStockOrders && (
+                <div className={styles.stockOrdersBackdrop} onClick={() => setShowOutOfStockOrders(false)}>
+                    <div className={styles.stockOrdersModal} onClick={(event) => event.stopPropagation()}>
+                        <div className={styles.stockOrdersHeader}>
+                            <div className={styles.stockOrdersHeading}>
+                                <div className={styles.stockOrdersIcon}>
+                                    <Package size={21} />
+                                </div>
+
+                                <div>
+                                    <h3>Danh sách đơn đặt trước</h3>
+                                    <p>{order.product}</p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                className={styles.stockOrdersClose}
+                                onClick={() => setShowOutOfStockOrders(false)}
+                                aria-label="Đóng danh sách"
+                            >
+                                <X size={19} />
+                            </button>
+                        </div>
+
+                        <div className={styles.stockOrdersSummary}>
+                            <span>Đơn hàng đang chờ sản phẩm</span>
+                            <strong>{relatedOutOfStockOrders.length} đơn hàng</strong>
+                        </div>
+
+                        <div className={styles.stockOrdersList}>
+                            {relatedOutOfStockOrders.length > 0 ? (
+                                relatedOutOfStockOrders.map((item) => (
+                                    <div key={item.orderId} className={styles.stockOrderItem}>
+                                        <div className={styles.stockOrderTop}>
+                                            <strong>#{item.id}</strong>
+                                            <span>Hết hàng</span>
+                                        </div>
+
+                                        <div className={styles.stockOrderCustomer}>
+                                            <UserRound size={15} />
+                                            <strong>{item.customer}</strong>
+                                        </div>
+
+                                        <div className={styles.stockOrderDetails}>
+                                            <div>
+                                                <CalendarDays size={14} />
+                                                <span>{item.date}</span>
+                                            </div>
+
+                                            <div>
+                                                <Package size={14} />
+                                                <span>{item.quantity.toLocaleString('vi-VN')} sản phẩm</span>
+                                            </div>
+                                        </div>
+
+                                        <div className={styles.stockOrderRevenue}>
+                                            <span>Giá trị đơn hàng</span>
+                                            <strong>{formatCurrency(item.revenue)}</strong>
+                                        </div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className={styles.stockOrdersEmpty}>
+                                    <PackageCheck size={30} />
+                                    <strong>Không có đơn đặt trước</strong>
+                                    <p>Hiện chưa có đơn hàng nào hết hàng cho sản phẩm này.</p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className={styles.stockOrdersFooter}>
+                            <button type="button" onClick={() => setShowOutOfStockOrders(false)}>
+                                Đóng danh sách
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

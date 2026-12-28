@@ -143,11 +143,12 @@ $danger: #c65b50;
         background: #fff;
         color: $ink;
         font-family: inherit;
-        font-size: 1.35rem;
+        font-size: 16px;
         line-height: 1.5;
         transition: border-color .2s ease, box-shadow .2s ease;
 
         &::placeholder {
+        font-size: 1.35rem;
             color: #a5aea8;
         }
 
@@ -166,6 +167,7 @@ $danger: #c65b50;
     textarea {
         min-height: 7rem;
         resize: vertical;
+        font-size: 16px;
     }
 
     select {

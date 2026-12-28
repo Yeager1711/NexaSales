@@ -1000,3 +1000,319 @@ $white: #ffffff;
     font-size: 13px;
     font-weight: 500;
 }
+
+
+.orderFooterActions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+.availableStockButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 4.4rem;
+    padding: 0 1.5rem;
+    border: 1px solid #dce8df;
+    border-radius: 1.2rem;
+    background: #f0f6f1;
+    color: #315f4c;
+    font-size: 1.35rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.availableStockButton:hover {
+    background: #e5efe7;
+    border-color: #b9d0bf;
+}
+
+.availableStockButton span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 0.5rem;
+    border-radius: 99px;
+    background: #315f4c;
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.availableStockButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.stockOrdersBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000010;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(25, 34, 29, 0.48);
+    backdrop-filter: blur(0.5rem);
+}
+
+.stockOrdersModal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 54rem;
+    max-height: min(75vh, 75rem);
+    overflow: hidden;
+    border: 1px solid #e8ece7;
+    border-radius: 1.8rem;
+    background: #fffefa;
+    box-shadow: 0 2rem 6rem rgba(25, 34, 29, 0.18);
+    animation: stockOrdersAppear 0.22s ease;
+}
+
+@keyframes stockOrdersAppear {
+    from {
+        opacity: 0;
+        transform: translateY(1rem) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.stockOrdersHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2rem;
+    border-bottom: 1px solid #e8ece7;
+}
+
+.stockOrdersHeading {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.stockOrdersIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 1.2rem;
+    background: #f0f6f1;
+    color: #315f4c;
+}
+
+.stockOrdersHeading h3 {
+    margin: 0;
+    color: #202a26;
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.stockOrdersHeading p {
+    margin: 0.4rem 0 0;
+    color: #7d8982;
+    font-size: 1.3rem;
+}
+
+.stockOrdersClose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 3.6rem;
+    height: 3.6rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #f4f5ef;
+    color: #536158;
+    cursor: pointer;
+}
+
+.stockOrdersClose:hover {
+    background: #e8ece7;
+}
+
+.stockOrdersSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.4rem 2rem;
+    background: #f8f9f5;
+    color: #7d8982;
+    font-size: 1.3rem;
+}
+
+.stockOrdersSummary strong {
+    color: #315f4c;
+    font-size: 1.35rem;
+}
+
+.stockOrdersList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+}
+
+.stockOrderItem {
+    padding: 1.5rem;
+    border: 1px solid #e8ece7;
+    border-radius: 1.3rem;
+    background: #fffefa;
+}
+
+.stockOrderTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.stockOrderTop>strong {
+    color: #202a26;
+    font-size: 1.4rem;
+}
+
+.stockOrderTop>span {
+    padding: 0.4rem 0.8rem;
+    border-radius: 99px;
+    background: #fff3e8;
+    color: #a7682d;
+    font-size: 1.15rem;
+    font-weight: 650;
+}
+
+.stockOrderCustomer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #315f4c;
+    font-size: 1.4rem;
+}
+
+.stockOrderDetails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+}
+
+.stockOrderDetails>div {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #7d8982;
+    font-size: 1.25rem;
+}
+
+.stockOrderRevenue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.3rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #e8ece7;
+}
+
+.stockOrderRevenue span {
+    color: #7d8982;
+    font-size: 1.25rem;
+}
+
+.stockOrderRevenue strong {
+    color: #202a26;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.stockOrdersEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    color: #7d8982;
+    text-align: center;
+}
+
+.stockOrdersEmpty svg {
+    margin-bottom: 1.2rem;
+    color: #315f4c;
+}
+
+.stockOrdersEmpty strong {
+    color: #202a26;
+    font-size: 1.5rem;
+}
+
+.stockOrdersEmpty p {
+    margin: 0.6rem 0 0;
+    font-size: 1.3rem;
+}
+
+.stockOrdersFooter {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid #e8ece7;
+}
+
+.stockOrdersFooter button {
+    min-height: 4rem;
+    padding: 0 1.8rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #315f4c;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.stockOrdersFooter button:hover {
+    background: #244b3a;
+}
+
+@media (max-width: 600px) {
+    .orderFooterActions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .availableStockButton {
+        width: 100%;
+    }
+
+    .stockOrdersBackdrop {
+        padding: 1rem;
+    }
+
+    .stockOrdersModal {
+        max-height: 85vh;
+    }
+
+    .stockOrdersHeader,
+    .stockOrdersList,
+    .stockOrdersFooter {
+        padding-left: 1.4rem;
+        padding-right: 1.4rem;
+    }
+}
