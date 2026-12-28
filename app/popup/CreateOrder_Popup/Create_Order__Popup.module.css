@@ -125,16 +125,18 @@
   background: #fff;
   color: #202a26;
   font-family: inherit;
-  font-size: 1.35rem;
+  font-size: 16px;
   line-height: 1.5;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .categoryField input::-moz-placeholder, .categoryField textarea::-moz-placeholder, .categoryField select::-moz-placeholder {
+  font-size: 1.35rem;
   color: #a5aea8;
 }
 .categoryField input::placeholder,
 .categoryField textarea::placeholder,
 .categoryField select::placeholder {
+  font-size: 1.35rem;
   color: #a5aea8;
 }
 .categoryField input:focus,
@@ -153,6 +155,7 @@
 .categoryField textarea {
   min-height: 7rem;
   resize: vertical;
+  font-size: 16px;
 }
 .categoryField select {
   cursor: pointer;

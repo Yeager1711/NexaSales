@@ -1,10 +1,11 @@
+@charset "UTF-8";
 .page {
   min-height: 100vh;
   padding: 4.8rem 3.2rem;
   color: #202a26;
   background: #f4f5ef;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   -webkit-font-smoothing: antialiased;
 }
 .page button,
@@ -41,7 +42,7 @@
 .headerLeft p {
   margin: 0;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 
 .headerActions {
@@ -65,7 +66,7 @@
 .breadcrumb,
 .sectionEyebrow {
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.15rem;
 }
@@ -93,7 +94,7 @@
   background: #315f4c;
   color: #fffefa;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
@@ -110,9 +111,7 @@
   flex-shrink: 0;
 }
 
-/* =========================================
-   ACCOUNT MENU
-========================================= */
+/* ACCOUNT MENU */
 .accountMenu {
   position: relative;
   display: flex;
@@ -121,18 +120,18 @@
 
 .userButton,
 .loginButton {
-  height: 4.4rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 1rem;
+  height: 4.4rem;
   padding: 0 1.5rem;
   border: 1px solid #e8ece7;
   border-radius: 1.4rem;
   background: #fffefa;
   color: #202a26;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
 }
 
@@ -168,7 +167,7 @@
   max-width: 15rem;
   overflow: hidden;
   color: #202a26;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -176,7 +175,7 @@
 
 .userRole {
   color: #7d8982;
-  font-size: 1.1rem;
+  font-size: 1.4rem;
 }
 
 .userChevron {
@@ -244,13 +243,13 @@
 }
 .userDropdownInfo strong {
   color: #202a26;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 600;
 }
 .userDropdownInfo span {
   overflow: hidden;
   color: #7d8982;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -262,7 +261,7 @@
   margin-top: 1.5rem;
   padding: 1rem 0;
   color: #7d8982;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
 }
 .userDropdownMeta strong {
   color: #315f4c;
@@ -291,14 +290,14 @@
 }
 .accountDetailItem span {
   color: #7d8982;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   font-weight: 450;
   line-height: 1.5;
 }
 .accountDetailItem strong {
   max-width: 100%;
   color: #202a26;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 650;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -316,7 +315,7 @@
   background: transparent;
   color: #a34b43;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -347,13 +346,11 @@
   background: rgba(255, 254, 250, 0.85);
   border: 1px solid #e8ece7;
   border-radius: 1.2rem;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
 }
 
-/* =========================================
-   OVERVIEW
-========================================= */
+/* OVERVIEW */
 .overview {
   margin-bottom: 5.2rem;
 }
@@ -380,7 +377,7 @@
   gap: 0.8rem;
   padding-bottom: 0.5rem;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 .periodLabel span {
   width: 0.7rem;
@@ -442,7 +439,7 @@
   justify-content: space-between;
   gap: 1rem;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 550;
 }
 
@@ -466,7 +463,7 @@
   white-space: nowrap;
 }
 .statValue small {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -477,12 +474,10 @@
   justify-content: space-between;
   gap: 0.5rem;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 
-/* =========================================
-   ORDER LIST
-========================================= */
+/* ORDER LIST */
 .orderSection {
   padding: 3rem;
   background: #fffefa;
@@ -500,7 +495,7 @@
 .orderHeading p {
   margin: 0.8rem 0 0;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 
 .orderCount {
@@ -517,7 +512,7 @@
 }
 .orderCount span:last-child {
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.1rem;
 }
@@ -555,14 +550,14 @@
   border: 0;
   outline: 0;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 1.4rem;
 }
 .searchBox input::-moz-placeholder {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   color: #a3aaa4;
 }
 .searchBox input::placeholder {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   color: #a3aaa4;
 }
 .searchBox button {
@@ -574,7 +569,7 @@
   color: #7d8982;
   background: transparent;
   border: 0;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   cursor: pointer;
 }
 
@@ -602,7 +597,7 @@
   border: 1px solid #e8ece7;
   border-radius: 1.1rem;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -682,7 +677,7 @@
   background: transparent;
   border: 0;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;
@@ -700,6 +695,7 @@
   background: #244b3a;
 }
 
+/* ORDER TABLE */
 .orderList {
   overflow: hidden;
   border: 1px solid #e8ece7;
@@ -709,10 +705,10 @@
 .listHeader,
 .orderRow {
   display: grid;
-  grid-template-columns: minmax(19rem, 1.65fr) minmax(10rem, 1fr) minmax(8rem, 0.7fr) minmax(10rem, 1fr) minmax(9rem, 0.9fr) minmax(15rem, 1.15fr) 3rem;
+  grid-template-columns: minmax(16rem, 1.35fr) minmax(18rem, 1.45fr) minmax(7rem, 0.6fr) minmax(9rem, 0.95fr) minmax(8rem, 0.85fr) minmax(13rem, 1.05fr) 3rem;
   align-items: center;
-  gap: 1rem;
-  padding: 0 1.8rem;
+  gap: 1.1rem;
+  padding: 1.2rem 1.6rem;
 }
 
 .listHeader {
@@ -720,7 +716,7 @@
   color: #7d8982;
   background: #f8f9f5;
   border-bottom: 1px solid #e8ece7;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.055rem;
 }
@@ -788,7 +784,7 @@
 }
 .customerInfo strong {
   overflow: hidden;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -796,31 +792,112 @@
 .customerInfo span {
   overflow: hidden;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ORDER PROGRESS - LATEST UPDATE */
 .dateCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.orderDate {
   display: flex;
   align-items: center;
   gap: 0.7rem;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
+  font-weight: 550;
   white-space: nowrap;
 }
+.orderDate svg {
+  flex-shrink: 0;
+  color: #315f4c;
+}
 
+.statusTimeline {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.statusTimelineItem {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #e7ede5;
+  border-radius: 1rem;
+  background: #f8faf6;
+}
+
+.statusTimelineMarker {
+  display: grid;
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: 0 0 0.85rem;
+  border-radius: 50%;
+  background: #315f4c;
+  box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.09);
+}
+
+.statusTimelineInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.statusTimelineLabel {
+  color: #202a26;
+  font-size: 1.4rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.statusTimelineTime {
+  color: #7d8982;
+  font-size: 1.4rem;
+  font-weight: 450;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.statusTimelineEmpty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #7d8982;
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+.statusTimelineEmpty svg {
+  flex-shrink: 0;
+  color: #a5aea6;
+}
+
+/* ORDER VALUES */
 .quantityCell,
 .revenueCell,
 .profitCell {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  min-width: 0;
 }
 .quantityCell strong,
 .revenueCell strong,
 .profitCell strong {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -828,7 +905,7 @@
 .revenueCell span,
 .profitCell span {
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   white-space: nowrap;
 }
 
@@ -836,11 +913,12 @@
   color: #315f4c;
 }
 
+/* ORDER STATUS */
 .statusCell {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: 0.4rem;
 }
 
 .status {
@@ -853,7 +931,7 @@
   max-width: 100%;
   padding: 0.8rem 1rem;
   border-radius: 0.8rem;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: normal;
@@ -905,6 +983,7 @@
   transition: all 0.2s ease;
 }
 
+/* EMPTY STATE & FOOTER */
 .emptyState {
   display: flex;
   min-height: 27rem;
@@ -920,7 +999,7 @@
 .emptyState p {
   margin: 0;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 .emptyState button {
   margin-top: 0.5rem;
@@ -930,7 +1009,7 @@
   border: 0;
   border-radius: 0.9rem;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -952,7 +1031,7 @@
   gap: 1rem;
   padding: 1.8rem 0.3rem 0;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 .listFooter strong {
   color: #202a26;
@@ -964,16 +1043,14 @@
   justify-content: space-between;
   padding: 2.5rem 0.5rem;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 .footer span:first-child {
   font-weight: 700;
   letter-spacing: 0.13rem;
 }
 
-/* =========================================
-   CREATE ORDER POPUP
-========================================= */
+/* CREATE ORDER POPUP */
 .categoryBackdrop {
   position: fixed;
   inset: 0;
@@ -989,10 +1066,10 @@
 }
 
 .categoryPopup {
+  display: flex;
   width: min(76rem, 100%);
   max-width: 76rem;
   max-height: min(92vh, 90rem);
-  display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
@@ -1024,7 +1101,7 @@
   max-width: 48rem;
   margin: 0;
   color: #7d8982;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   line-height: 1.6;
 }
 
@@ -1072,7 +1149,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #34453b;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 650;
 }
 .categoryField label span {
@@ -1091,18 +1168,20 @@
   background: #fff;
   color: #202a26;
   font-family: inherit;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 500;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 .categoryField input::-moz-placeholder, .categoryField select::-moz-placeholder, .categoryField textarea::-moz-placeholder {
   color: #a5aea8;
+  font-size: 1.4rem;
   font-weight: 400;
 }
 .categoryField input::placeholder,
 .categoryField select::placeholder,
 .categoryField textarea::placeholder {
   color: #a5aea8;
+  font-size: 1.4rem;
   font-weight: 400;
 }
 .categoryField input:hover:not(:disabled),
@@ -1166,7 +1245,7 @@
 
 .categoryHint {
   color: #7d8982;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
 }
 
 .categoryPopupFooter {
@@ -1194,7 +1273,7 @@
   padding: 0 1.8rem;
   border-radius: 1.15rem;
   font-family: inherit;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 650;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
@@ -1265,9 +1344,7 @@
     transform: rotate(360deg);
   }
 }
-/* =========================================
-   RESPONSIVE
-========================================= */
+/* RESPONSIVE */
 @media (max-width: 1250px) {
   .toolbar {
     align-items: stretch;
@@ -1295,7 +1372,7 @@
   }
   .listHeader,
   .orderRow {
-    grid-template-columns: minmax(16rem, 1.5fr) minmax(9rem, 1fr) minmax(7rem, 0.7fr) minmax(9rem, 1fr) minmax(8rem, 0.8fr) minmax(15rem, 1.15fr) 2.5rem;
+    grid-template-columns: minmax(14rem, 1.2fr) minmax(15rem, 1.3fr) minmax(6rem, 0.6fr) minmax(8rem, 0.9fr) minmax(7rem, 0.8fr) minmax(12rem, 1fr) 2.5rem;
     gap: 0.7rem;
     padding-right: 1.2rem;
     padding-left: 1.2rem;
@@ -1305,15 +1382,102 @@
   }
 }
 @media (max-width: 850px) {
-  .page {
-    padding: 3rem 2rem;
-  }
   .orderList {
-    overflow-x: auto;
+    overflow: hidden;
   }
-  .listHeader,
+  .listHeader {
+    display: none;
+  }
   .orderRow {
-    min-width: 105rem;
+    position: relative;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4rem 2rem;
+    padding: 1.6rem;
+  }
+  .customerCell {
+    grid-column: 1/-1;
+    padding-right: 4rem;
+  }
+  .dateCell {
+    grid-column: 1/-1;
+    align-items: stretch;
+    gap: 0.8rem;
+  }
+  .dateCell::before {
+    content: "Ngày đặt / Cập nhật gần nhất";
+    width: 100%;
+    color: #7d8982;
+    font-size: 1.4rem;
+    font-weight: 650;
+  }
+  .orderDate {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .statusTimeline {
+    max-width: 100%;
+  }
+  .statusTimelineItem {
+    padding: 0.9rem 1rem;
+  }
+  .statusTimelineTime,
+  .statusTimelineLabel {
+    overflow-wrap: anywhere;
+  }
+  .quantityCell,
+  .revenueCell,
+  .profitCell {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .quantityCell strong,
+  .quantityCell span,
+  .revenueCell strong,
+  .revenueCell span,
+  .profitCell strong,
+  .profitCell span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .quantityCell::before,
+  .revenueCell::before,
+  .profitCell::before {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: #7d8982;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .quantityCell::before {
+    content: "Số lượng";
+  }
+  .revenueCell::before {
+    content: "Doanh thu";
+  }
+  .profitCell::before {
+    content: "Lợi nhuận";
+  }
+  .statusCell {
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-top: 1px dashed #e8ece7;
+    padding-top: 1.5rem;
+  }
+  .statusCell span {
+    padding-top: 0.5rem;
+  }
+  .rowArrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+  .listFooter {
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 700px) {
@@ -1345,7 +1509,7 @@
   }
   .categoryPopupHeader p {
     max-width: 85%;
-    font-size: 1.2rem;
+    font-size: 1.4rem;
   }
   .categoryForm {
     grid-template-columns: minmax(0, 1fr);
@@ -1400,7 +1564,7 @@
   }
   .userName {
     max-width: 9rem;
-    font-size: 1.15rem;
+    font-size: 1.4rem;
   }
   .userRole {
     display: none;
@@ -1435,7 +1599,7 @@
   }
   .statTop {
     align-items: flex-start;
-    font-size: 1.3rem;
+    font-size: 1.4rem;
   }
   .statIcon {
     width: 3rem;
@@ -1446,7 +1610,7 @@
     font-size: 2.4rem;
   }
   .statBottom {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
   }
   .orderSection {
     padding: 1.6rem;
@@ -1472,7 +1636,7 @@
     gap: 0.8rem;
   }
   .footer {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
   }
 }
 @media (max-width: 380px) {

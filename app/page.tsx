@@ -35,6 +35,11 @@ interface Order {
     id: string;
     customer: string;
     date: string;
+    changedAt?: string | null;
+    statusHistories: {
+        status: OrderStatus;
+        changedAt: string;
+    }[];
     product: Product;
     quantity: number;
     sellingPrice: number;
@@ -227,6 +232,24 @@ const formatOrderDate = (date: string | Date) => {
     return new Intl.DateTimeFormat('vi-VN').format(parsedDate);
 };
 
+const formatCompletedDate = (date?: string | null) => {
+    if (!date) return 'Chưa có thời gian';
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return 'Chưa có thời gian';
+    }
+
+    return new Intl.DateTimeFormat('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(parsedDate);
+};
+
 const mapApiOrder = (apiOrder: ApiOrder): Order => {
     const quantity = Number(apiOrder.quantity) || 0;
     const costPrice = Number(apiOrder.cost_price) || 0;
@@ -247,11 +270,21 @@ const mapApiOrder = (apiOrder: ApiOrder): Order => {
         ? (apiOrder.order_status as OrderStatus)
         : 'ordered';
 
+    const statusHistories = (apiOrder.status_histories || [])
+        .filter((history) => validStatuses.includes(history.new_status as OrderStatus))
+        .sort((a, b) => new Date(a.changed_at).getTime() - new Date(b.changed_at).getTime())
+        .map((history) => ({
+            status: history.new_status as OrderStatus,
+            changedAt: history.changed_at,
+        }));
+
     return {
         orderId: apiOrder.order_id,
         id: apiOrder.order_code,
         customer: apiOrder.customer?.customer_name || 'Khách hàng',
         date: formatOrderDate(apiOrder.order_date),
+        changedAt: statusHistories.find((history) => history.status === 'completed')?.changedAt || null,
+        statusHistories,
         product: apiOrder.category?.category_name || 'Chưa xác định',
         quantity,
         sellingPrice,
@@ -268,6 +301,14 @@ const mapApiOrder = (apiOrder: ApiOrder): Order => {
 
 function getCurrentStatus(order: Order) {
     return statusInfo[order.status] || statusInfo.ordered;
+}
+
+function getLatestStatusHistory(order: Order) {
+    return (
+        [...order.statusHistories]
+            .filter((history) => history.status === order.status)
+            .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime())[0] || null
+    );
 }
 
 /* ===================== COMPONENT ===================== */
@@ -485,11 +526,8 @@ export default function OrderManagement() {
         return orders
             .filter((order) => {
                 const matchesProduct = selectedProduct === 'all' || order.product === selectedProduct;
-
                 const matchesStatus = order.status === selectedStatus;
-
                 const matchesPayment = selectedPayment === 'all' || order.paymentStatus === selectedPayment;
-
                 const matchesOutOfStock = selectedPayment !== 'pending' || order.status !== 'out-of-stock';
 
                 const matchesSearch =
@@ -845,7 +883,7 @@ export default function OrderManagement() {
                     <div className={styles.orderList}>
                         <div className={styles.listHeader}>
                             <span>KHÁCH HÀNG</span>
-                            <span>NGÀY ĐẶT</span>
+                            <span>NGÀY ĐẶT HÀNG</span>
                             <span>SỐ LƯỢNG</span>
                             <span>DOANH THU</span>
                             <span>LỢI NHUẬN</span>
@@ -865,6 +903,7 @@ export default function OrderManagement() {
                             filteredOrders.map((order, index) => {
                                 const currentStatus = getCurrentStatus(order);
                                 const StatusIcon = currentStatus.icon;
+                                const latestHistory = getLatestStatusHistory(order);
 
                                 return (
                                     <button
@@ -888,8 +927,10 @@ export default function OrderManagement() {
                                         </div>
 
                                         <div className={styles.dateCell}>
-                                            <CalendarDays size={15} />
-                                            {order.date}
+                                            <div className={styles.orderDate}>
+                                                <CalendarDays size={14} />
+                                                <span>{order.date}</span>
+                                            </div>
                                         </div>
 
                                         <div className={styles.quantityCell}>
@@ -899,10 +940,7 @@ export default function OrderManagement() {
 
                                         <div className={styles.revenueCell}>
                                             <strong>{formatCompactMoney(order.revenue)}</strong>
-                                            <span>
-                                                Giá {formatCompactMoney(order.sellingPrice)}
-                                                /gói
-                                            </span>
+                                            <span>Giá {formatCompactMoney(order.sellingPrice)}/gói</span>
                                         </div>
 
                                         <div className={styles.profitCell}>
@@ -915,6 +953,18 @@ export default function OrderManagement() {
                                                 <StatusIcon size={14} />
                                                 {currentStatus.label}
                                             </span>
+
+                                            {order.status !== 'ordered' &&
+                                                (latestHistory ? (
+                                                    <span className={styles.statusChangedAt}>
+                                                        <Clock3 size={13} />
+                                                        {formatCompletedDate(latestHistory.changedAt)}
+                                                    </span>
+                                                ) : (
+                                                    <span className={styles.statusChangedAtEmpty}>
+                                                        Chưa có thời gian cập nhật
+                                                    </span>
+                                                ))}
                                         </div>
 
                                         <div className={styles.rowArrow}>
@@ -962,8 +1012,6 @@ export default function OrderManagement() {
                 </footer>
             </div>
 
-            {/* POPUPS */}
-
             <CreateOrderPopup
                 isOpen={isOrderPopupOpen}
                 onClose={() => setIsOrderPopupOpen(false)}
@@ -977,8 +1025,6 @@ export default function OrderManagement() {
                 onSubmit={handleCreateCategory}
             />
 
-            {/* ORDER DETAILS */}
-
             <OrderDetails
                 order={selectedOrder}
                 isOpen={drawerVisible}
@@ -989,8 +1035,6 @@ export default function OrderManagement() {
                 onShowDeleteConfirm={() => setShowDeleteConfirm(true)}
                 onCancelDelete={() => setShowDeleteConfirm(false)}
             />
-
-            {/* LOGIN */}
 
             <LoginPopup
                 isOpen={isLoginOpen}

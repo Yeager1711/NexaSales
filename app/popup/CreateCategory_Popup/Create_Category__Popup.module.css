@@ -100,14 +100,16 @@
   border-radius: 1rem;
   outline: none;
   font: inherit;
-  font-size: 1.4rem;
+  font-size: 16px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .categoryBackdrop .categoryPopup .categoryForm .categoryField input::-moz-placeholder, .categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::-moz-placeholder {
+  font-size: 1.4rem;
   color: #a5aea8;
 }
 .categoryBackdrop .categoryPopup .categoryForm .categoryField input::placeholder,
 .categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::placeholder {
+  font-size: 1.4rem;
   color: #a5aea8;
 }
 .categoryBackdrop .categoryPopup .categoryForm .categoryField input:focus,

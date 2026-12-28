@@ -514,16 +514,17 @@ export default function OrderDetails({
                         </div>
                     </div>
 
-                    {order.note && (
+                    {(order.note || (isCompleted && isPaid)) && (
                         <div className={styles.detailSection}>
                             <div className={styles.detailSectionHeading}>
                                 <span>05</span>
-                                <h4>Ghi chú</h4>
+                                <h4>{isCompleted && isPaid ? 'Thông tin đơn hàng' : 'Ghi chú'}</h4>
                             </div>
 
                             <div className={styles.noteBox}>
-                                <span>GHI CHÚ ĐƠN HÀNG</span>
-                                <p>{order.note}</p>
+                                <span>{isCompleted && isPaid ? 'TRẠNG THÁI ĐƠN HÀNG' : 'GHI CHÚ ĐƠN HÀNG'}</span>
+
+                                <p>{isCompleted && isPaid ? 'Đơn hàng đã thu tiền và hoàn tất.' : order.note}</p>
                             </div>
                         </div>
                     )}
