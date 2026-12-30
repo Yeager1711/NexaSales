@@ -1,7 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, Clock3, Package, Search, Tag, History, Inbox, LoaderCircle, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    ArrowRight,
+    ChevronDown,
+    Clock3,
+    Package,
+    Search,
+    Tag,
+    History,
+    Inbox,
+    LoaderCircle,
+    X,
+    RefreshCw,
+} from 'lucide-react';
 import styles from './ActivityHistory.module.scss';
 import { useApi, type ActivityItem } from '../../../lib/apiContext/apiContext';
 
@@ -21,9 +33,9 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const getInitials = (name: string) => {
-    const words = name.trim().split(/\s+/);
+    const words = name.trim().split(/\s+/).filter(Boolean);
 
-    if (!words.length || !words[0]) return '?';
+    if (!words.length) return '?';
     if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
 
     return `${words[words.length - 2][0]}${words[words.length - 1][0]}`.toUpperCase();
@@ -94,6 +106,26 @@ const formatFullDate = (value: string) => {
     });
 };
 
+const formatNumber = (value: number | string | null | undefined) => {
+    if (value === null || value === undefined || value === '') return '—';
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) return '—';
+
+    return number.toLocaleString('vi-VN');
+};
+
+const formatCurrency = (value: number | string | null | undefined) => {
+    if (value === null || value === undefined || value === '') return '—';
+
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) return '—';
+
+    return `${number.toLocaleString('vi-VN')} đ`;
+};
+
 export default function ActivityHistory() {
     const { getActivityHistory } = useApi();
 
@@ -104,11 +136,29 @@ export default function ActivityHistory() {
     const [hasMore, setHasMore] = useState(false);
     const [totalCount, setTotalCount] = useState(0);
     const [page, setPage] = useState(1);
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const requestIdRef = useRef(0);
+    const loadingMoreRef = useRef(false);
 
     const fetchActivities = useCallback(
         async (currentPage: number, append = false, filter: ActivityFilter = activeFilter, keyword = searchQuery) => {
+            if (append && loadingMoreRef.current) return;
+
+            const requestId = ++requestIdRef.current;
+
+            if (append) {
+                loadingMoreRef.current = true;
+            } else {
+                loadingMoreRef.current = false;
+                setActivities([]);
+                setPage(1);
+                setHasMore(false);
+            }
+
             try {
                 setIsLoading(true);
+                setErrorMessage('');
 
                 const result = await getActivityHistory({
                     page: currentPage,
@@ -117,13 +167,29 @@ export default function ActivityHistory() {
                     search: keyword.trim(),
                 });
 
-                setActivities((previous) => (append ? [...previous, ...result.activities] : result.activities));
+                if (requestId !== requestIdRef.current) return;
+
+                setActivities((previous) => {
+                    if (!append) return result.activities;
+
+                    const existingIds = new Set(previous.map((item) => item.historyId));
+                    const newActivities = result.activities.filter((item) => !existingIds.has(item.historyId));
+
+                    return [...previous, ...newActivities];
+                });
 
                 setTotalCount(result.total);
                 setHasMore(result.hasMore);
                 setPage(currentPage);
             } catch (error) {
+                if (requestId !== requestIdRef.current) return;
+
                 console.error('[ACTIVITY HISTORY ERROR]', error);
+
+                const message =
+                    error instanceof Error ? error.message : 'Không thể tải lịch sử hoạt động. Vui lòng thử lại.';
+
+                setErrorMessage(message);
 
                 if (!append) {
                     setActivities([]);
@@ -131,7 +197,10 @@ export default function ActivityHistory() {
                     setHasMore(false);
                 }
             } finally {
-                setIsLoading(false);
+                if (requestId === requestIdRef.current) {
+                    setIsLoading(false);
+                    loadingMoreRef.current = false;
+                }
             }
         },
         [getActivityHistory, activeFilter, searchQuery]
@@ -145,17 +214,25 @@ export default function ActivityHistory() {
             searchQuery.trim() ? 350 : 0
         );
 
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(timer);
+            requestIdRef.current += 1;
+            loadingMoreRef.current = false;
+        };
     }, [activeFilter, searchQuery, fetchActivities]);
 
     const handleLoadMore = () => {
-        if (!isLoading && hasMore) {
+        if (!isLoading && hasMore && !loadingMoreRef.current) {
             fetchActivities(page + 1, true);
         }
     };
 
     const handleClearSearch = () => {
         setSearchQuery('');
+    };
+
+    const handleRetry = () => {
+        fetchActivities(1, false);
     };
 
     const groupedActivities = useMemo(() => {
@@ -277,108 +354,219 @@ export default function ActivityHistory() {
                         <LoaderCircle size={25} className={styles.loadingIcon} />
                         <span>Đang tải lịch sử hoạt động...</span>
                     </div>
-                ) : groupedActivities.length > 0 ? (
-                    <div className={styles.timeline}>
-                        {groupedActivities.map((group) => (
-                            <div className={styles.dateGroup} key={group.key}>
-                                <div className={styles.dateHeading}>
-                                    <span className={styles.dateDot} />
-                                    <h3>{group.label}</h3>
-                                    <span className={styles.dateCount}>{group.items.length} hoạt động</span>
-                                </div>
+                ) : errorMessage && activities.length === 0 ? (
+                    <div className={styles.emptyState}>
+                        <div className={styles.emptyIcon}>
+                            <Inbox size={27} />
+                        </div>
 
-                                <div className={styles.timelineItems}>
-                                    {group.items.map((activity, index) => (
-                                        <article className={styles.timelineItem} key={activity.historyId}>
-                                            <div className={styles.avatarColumn}>
-                                                <div className={styles.avatar}>
-                                                    {activity.actorAvatar ? (
-                                                        <img src={activity.actorAvatar} alt={activity.actorName} />
-                                                    ) : (
-                                                        <span>{getInitials(activity.actorName || 'Người dùng')}</span>
-                                                    )}
-                                                </div>
+                        <h3>Không thể tải lịch sử hoạt động</h3>
+                        <p>{errorMessage}</p>
 
-                                                {index !== group.items.length - 1 && (
-                                                    <div className={styles.timelineLine} />
-                                                )}
-                                            </div>
-
-                                            <div className={styles.activityBody}>
-                                                <div className={styles.activityAuthor}>
-                                                    <strong>{activity.actorName || 'Người dùng'}</strong>
-
-                                                    <span className={styles.activityTime}>
-                                                        <Clock3 size={12} />
-                                                        {formatTime(activity.changedAt)}
-                                                    </span>
-                                                </div>
-
-                                                <div className={styles.messageBubble}>
-                                                    <p className={styles.actionText}>
-                                                        {activity.actionText} <strong>{activity.targetName}</strong>
-                                                        {activity.targetCode && (
-                                                            <>
-                                                                {' · '}
-                                                                <strong>{activity.targetCode}</strong>
-                                                            </>
-                                                        )}
-                                                    </p>
-
-                                                    {activity.oldStatus || activity.newStatus ? (
-                                                        <div className={styles.statusChange}>
-                                                            {activity.oldStatus && (
-                                                                <span
-                                                                    className={`${styles.statusBadge} ${getStatusClass(activity.oldStatus)}`}
-                                                                >
-                                                                    {getStatusLabel(activity.oldStatus)}
-                                                                </span>
-                                                            )}
-
-                                                            <ArrowRight size={14} className={styles.statusArrow} />
-
-                                                            {activity.newStatus && (
-                                                                <span
-                                                                    className={`${styles.statusBadge} ${getStatusClass(activity.newStatus)}`}
-                                                                >
-                                                                    {getStatusLabel(activity.newStatus)}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    ) : null}
-
-                                                    {activity.note && (
-                                                        <div className={styles.activityNote}>
-                                                            <span className={styles.noteLine} />
-                                                            <p>{activity.note}</p>
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                <div className={styles.activityMeta}>
-                                                    {activity.type === 'order' ? (
-                                                        <Package size={13} />
-                                                    ) : (
-                                                        <Tag size={13} />
-                                                    )}
-
-                                                    <span>{activity.type === 'order' ? 'Đơn hàng' : 'Danh mục'}</span>
-
-                                                    <span className={styles.metaSeparator}>·</span>
-
-                                                    <span>{activity.targetCode || activity.targetName}</span>
-
-                                                    <span className={styles.metaSeparator}>·</span>
-
-                                                    <span>{formatFullDate(activity.changedAt)}</span>
-                                                </div>
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
+                        <button type="button" onClick={handleRetry}>
+                            <RefreshCw size={14} />
+                            Thử lại
+                        </button>
                     </div>
+                ) : groupedActivities.length > 0 ? (
+                    <>
+                        <div className={styles.timeline}>
+                            {groupedActivities.map((group) => (
+                                <div className={styles.dateGroup} key={group.key}>
+                                    <div className={styles.dateHeading}>
+                                        <span className={styles.dateDot} />
+                                        <h3>{group.label}</h3>
+                                        <span className={styles.dateCount}>{group.items.length} hoạt động</span>
+                                    </div>
+
+                                    <div className={styles.timelineItems}>
+                                        {group.items.map((activity, index) => (
+                                            <article className={styles.timelineItem} key={activity.historyId}>
+                                                <div className={styles.avatarColumn}>
+                                                    <div className={styles.avatar}>
+                                                        {activity.actorAvatar ? (
+                                                            <img src={activity.actorAvatar} alt={activity.actorName} />
+                                                        ) : (
+                                                            <span>
+                                                                {getInitials(activity.actorName || 'Người dùng')}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {index !== group.items.length - 1 && (
+                                                        <div className={styles.timelineLine} />
+                                                    )}
+                                                </div>
+
+                                                <div className={styles.activityBody}>
+                                                    <div className={styles.activityAuthor}>
+                                                        <strong>{activity.actorName || 'Người dùng'}</strong>
+
+                                                        <span className={styles.activityTime}>
+                                                            <Clock3 size={12} />
+                                                            {formatTime(activity.changedAt)}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className={styles.messageBubble}>
+                                                        <p className={styles.actionText}>
+                                                            {activity.actionText} <strong>{activity.targetName}</strong>
+                                                            {activity.targetCode && (
+                                                                <>
+                                                                    {' · '}
+                                                                    <strong>{activity.targetCode}</strong>
+                                                                </>
+                                                            )}
+                                                        </p>
+
+                                                        {activity.oldStatus || activity.newStatus ? (
+                                                            <div className={styles.statusChange}>
+                                                                {activity.oldStatus && (
+                                                                    <span
+                                                                        className={`${styles.statusBadge} ${getStatusClass(activity.oldStatus)}`}
+                                                                    >
+                                                                        {getStatusLabel(activity.oldStatus)}
+                                                                    </span>
+                                                                )}
+
+                                                                <ArrowRight size={14} className={styles.statusArrow} />
+
+                                                                {activity.newStatus && (
+                                                                    <span
+                                                                        className={`${styles.statusBadge} ${getStatusClass(activity.newStatus)}`}
+                                                                    >
+                                                                        {getStatusLabel(activity.newStatus)}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        ) : null}
+
+                                                        {activity.order && (
+                                                            <div className={styles.orderDetails}>
+                                                                {activity.order.customerName && (
+                                                                    <div className={styles.orderDetailItem}>
+                                                                        <span>Khách hàng</span>
+                                                                        <strong>{activity.order.customerName}</strong>
+                                                                    </div>
+                                                                )}
+
+                                                                {activity.order.customerPhone && (
+                                                                    <div className={styles.orderDetailItem}>
+                                                                        <span>Số điện thoại</span>
+                                                                        <strong>{activity.order.customerPhone}</strong>
+                                                                    </div>
+                                                                )}
+
+                                                                {activity.order.categoryName && (
+                                                                    <div className={styles.orderDetailItem}>
+                                                                        <span>Danh mục</span>
+                                                                        <strong>{activity.order.categoryName}</strong>
+                                                                    </div>
+                                                                )}
+
+                                                                {activity.order.quantity !== null &&
+                                                                    activity.order.quantity !== undefined && (
+                                                                        <div className={styles.orderDetailItem}>
+                                                                            <span>Số lượng</span>
+                                                                            <strong>
+                                                                                {formatNumber(activity.order.quantity)}
+                                                                            </strong>
+                                                                        </div>
+                                                                    )}
+
+                                                                {activity.order.sellingPrice !== null &&
+                                                                    activity.order.sellingPrice !== undefined && (
+                                                                        <div className={styles.orderDetailItem}>
+                                                                            <span>Giá bán</span>
+                                                                            <strong>
+                                                                                {formatCurrency(
+                                                                                    activity.order.sellingPrice
+                                                                                )}
+                                                                            </strong>
+                                                                        </div>
+                                                                    )}
+
+                                                                {activity.order.profit !== null &&
+                                                                    activity.order.profit !== undefined && (
+                                                                        <div className={styles.orderDetailItem}>
+                                                                            <span>Lợi nhuận</span>
+                                                                            <strong>
+                                                                                {formatCurrency(activity.order.profit)}
+                                                                            </strong>
+                                                                        </div>
+                                                                    )}
+
+                                                                {activity.order.paymentStatus && (
+                                                                    <div className={styles.orderDetailItem}>
+                                                                        <span>Thanh toán</span>
+                                                                        <strong
+                                                                            className={`${styles.statusText} ${getStatusClass(activity.order.paymentStatus)}`}
+                                                                        >
+                                                                            {getStatusLabel(
+                                                                                activity.order.paymentStatus
+                                                                            )}
+                                                                        </strong>
+                                                                    </div>
+                                                                )}
+
+                                                                {activity.order.collectedAmount !== null &&
+                                                                    activity.order.collectedAmount !== undefined && (
+                                                                        <div className={styles.orderDetailItem}>
+                                                                            <span>Đã thu</span>
+                                                                            <strong>
+                                                                                {formatCurrency(
+                                                                                    activity.order.collectedAmount
+                                                                                )}
+                                                                            </strong>
+                                                                        </div>
+                                                                    )}
+                                                            </div>
+                                                        )}
+
+                                                        {activity.note && (
+                                                            <div className={styles.activityNote}>
+                                                                <span className={styles.noteLine} />
+                                                                <p>{activity.note}</p>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <div className={styles.activityMeta}>
+                                                        {activity.type === 'order' ? (
+                                                            <Package size={13} />
+                                                        ) : (
+                                                            <Tag size={13} />
+                                                        )}
+
+                                                        <span>
+                                                            {activity.type === 'order' ? 'Đơn hàng' : 'Danh mục'}
+                                                        </span>
+
+                                                        <span className={styles.metaSeparator}>·</span>
+
+                                                        <span>{activity.targetCode || activity.targetName}</span>
+
+                                                        <span className={styles.metaSeparator}>·</span>
+
+                                                        <span>{formatFullDate(activity.changedAt)}</span>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {errorMessage && (
+                            <div className={styles.loadMoreError}>
+                                <span>{errorMessage}</span>
+                                <button type="button" onClick={handleRetry}>
+                                    Thử lại
+                                </button>
+                            </div>
+                        )}
+                    </>
                 ) : isLoading ? (
                     <div className={styles.loadingState}>
                         <LoaderCircle size={25} className={styles.loadingIcon} />

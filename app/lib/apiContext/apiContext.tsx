@@ -204,6 +204,25 @@ export interface UpdateOrderStatusResponse {
 // Activity History
 export type ActivityType = 'order' | 'category';
 
+export interface ActivityOrderDetail {
+    orderId: string | null;
+    orderCode: string | null;
+    customerName: string | null;
+    customerPhone: string | null;
+    customerAddress: string | null;
+    categoryName: string | null;
+    quantity: number | null;
+    costPrice: number | string | null;
+    sellingPrice: number | string | null;
+    totalCost: number | string | null;
+    totalRevenue: number | string | null;
+    profit: number | string | null;
+    paymentStatus: string | null;
+    collectedAmount: number | string | null;
+    orderDate: string | null;
+    note: string | null;
+}
+
 export interface ActivityItem {
     historyId: string;
     type: ActivityType;
@@ -212,6 +231,7 @@ export interface ActivityItem {
     actionText: string;
     targetName: string;
     targetCode: string | null;
+    order?: ActivityOrderDetail | null;
     oldStatus: string | null;
     newStatus: string | null;
     note: string | null;
