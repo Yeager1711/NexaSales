@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     ArrowRight,
+    CalendarDays,
+    CheckCircle2,
     ChevronDown,
     Clock3,
     Package,
@@ -13,8 +15,10 @@ import {
     LoaderCircle,
     X,
     RefreshCw,
+    TrendingUp,
+    UserRound,
 } from 'lucide-react';
-import styles from './ActivityHistory.module.scss';
+import styles from './ActivityHistory.module.css';
 import { useApi, type ActivityItem } from '../../../lib/apiContext/apiContext';
 
 type ActivityFilter = 'all' | 'order' | 'category';
@@ -94,10 +98,18 @@ const formatTime = (value: string) => {
     });
 };
 
-const formatFullDate = (value: string) => {
+const formatFullDate = (value?: string | null) => {
+    if (!value) return '—';
+
+    const dateOnlyMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (dateOnlyMatch) {
+        return `${dateOnlyMatch[3]}/${dateOnlyMatch[2]}/${dateOnlyMatch[1]}`;
+    }
+
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) return '';
+    if (Number.isNaN(date.getTime())) return '—';
 
     return date.toLocaleDateString('vi-VN', {
         day: '2-digit',
@@ -227,13 +239,9 @@ export default function ActivityHistory() {
         }
     };
 
-    const handleClearSearch = () => {
-        setSearchQuery('');
-    };
+    const handleClearSearch = () => setSearchQuery('');
 
-    const handleRetry = () => {
-        fetchActivities(1, false);
-    };
+    const handleRetry = () => fetchActivities(1, false);
 
     const groupedActivities = useMemo(() => {
         const groups: {
@@ -266,106 +274,169 @@ export default function ActivityHistory() {
         return groups;
     }, [activities]);
 
+    const orderCount = useMemo(() => activities.filter((item) => item.type === 'order').length, [activities]);
+
+    const categoryCount = useMemo(() => activities.filter((item) => item.type === 'category').length, [activities]);
+
     return (
-        <section className={styles.activityPage}>
-            <div className={styles.pageHeader}>
-                <div className={styles.headerContent}>
-                    <div className={styles.eyebrow}>
-                        <History size={14} />
-                        <span>ACTIVITY CENTER</span>
+        <div className={styles.activityPage}>
+            <header className={styles.pageHeader}>
+                <div className={styles.headerMain}>
+                    <div className={styles.breadcrumb}>
+                        <span>QUẢN LÝ HỆ THỐNG</span>
+                        <span className={styles.breadcrumbDivider}>/</span>
+                        <span>LỊCH SỬ HOẠT ĐỘNG</span>
                     </div>
 
-                    <h1>Lịch sử hoạt động</h1>
-                    <p>Theo dõi những thay đổi đã diễn ra trong hệ thống.</p>
+                    <div className={styles.headerTitleRow}>
+                        <div>
+                            <h1>Lịch sử hoạt động</h1>
+                            <p>Mọi thay đổi trong hệ thống được ghi nhận và lưu trữ tại một nơi.</p>
+                        </div>
+
+                        <div className={styles.headerIcon}>
+                            <History size={25} strokeWidth={1.7} />
+                        </div>
+                    </div>
                 </div>
 
-                <div className={styles.headerIcon}>
-                    <History size={23} />
+                <div className={styles.headerBottom}>
+                    <div className={styles.headerStatus}>
+                        <span className={styles.statusPulse} />
+                        Hệ thống đang ghi nhận hoạt động
+                    </div>
+
+                    <div className={styles.headerDate}>
+                        <CalendarDays size={14} />
+                        Nhật ký hệ thống
+                    </div>
+                </div>
+            </header>
+
+            <div className={styles.overview}>
+                <div className={styles.overviewCard}>
+                    <div className={styles.overviewIcon}>
+                        <History size={19} />
+                    </div>
+                    <div className={styles.overviewInfo}>
+                        <span>Tổng hoạt động</span>
+                        <strong>{totalCount.toLocaleString('vi-VN')}</strong>
+                    </div>
+                    <div className={styles.overviewExtra}>
+                        <TrendingUp size={15} />
+                        <span>Đã ghi nhận</span>
+                    </div>
+                </div>
+
+                <div className={styles.overviewCard}>
+                    <div className={`${styles.overviewIcon} ${styles.orderIcon}`}>
+                        <Package size={19} />
+                    </div>
+                    <div className={styles.overviewInfo}>
+                        <span>Hoạt động đơn hàng</span>
+                        <strong>{orderCount.toLocaleString('vi-VN')}</strong>
+                    </div>
+                </div>
+
+                <div className={styles.overviewCard}>
+                    <div className={`${styles.overviewIcon} ${styles.categoryIcon}`}>
+                        <Tag size={19} />
+                    </div>
+                    <div className={styles.overviewInfo}>
+                        <span>Hoạt động danh mục</span>
+                        <strong>{categoryCount.toLocaleString('vi-VN')}</strong>
+                    </div>
                 </div>
             </div>
 
-            <div className={styles.activityToolbar}>
-                <div className={styles.searchBox}>
-                    <Search size={17} />
+            <div className={styles.activityPanel}>
+                <div className={styles.panelHeader}>
+                    <div className={styles.panelHeading}>
+                        <div className={styles.panelTitleIcon}>
+                            <Clock3 size={18} />
+                        </div>
+                        <div>
+                            <h2>Dòng thời gian</h2>
+                            <p>Lịch sử các thao tác được thực hiện gần đây</p>
+                        </div>
+                    </div>
 
-                    <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(event) => setSearchQuery(event.target.value)}
-                        placeholder="Tìm theo người thực hiện, đơn hàng, danh mục..."
-                    />
+                    <div className={styles.recordCount}>
+                        <span>{activities.length.toLocaleString('vi-VN')}</span>
+                        <span>/</span>
+                        <span>{totalCount.toLocaleString('vi-VN')} bản ghi</span>
+                    </div>
+                </div>
 
-                    {searchQuery && (
+                <div className={styles.toolbar}>
+                    <div className={styles.searchBox}>
+                        <Search size={17} />
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(event) => setSearchQuery(event.target.value)}
+                            placeholder="Tìm kiếm hoạt động..."
+                        />
+
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                className={styles.clearSearch}
+                                onClick={handleClearSearch}
+                                aria-label="Xóa tìm kiếm"
+                            >
+                                <X size={15} />
+                            </button>
+                        )}
+                    </div>
+
+                    <div className={styles.filterGroup}>
                         <button
                             type="button"
-                            className={styles.clearSearch}
-                            onClick={handleClearSearch}
-                            aria-label="Xóa tìm kiếm"
+                            className={`${styles.filterButton} ${activeFilter === 'all' ? styles.filterActive : ''}`}
+                            onClick={() => setActiveFilter('all')}
                         >
-                            <X size={15} />
+                            Tất cả
                         </button>
-                    )}
-                </div>
 
-                <div className={styles.filterGroup}>
-                    <button
-                        type="button"
-                        className={`${styles.filterButton} ${activeFilter === 'all' ? styles.filterActive : ''}`}
-                        onClick={() => setActiveFilter('all')}
-                    >
-                        Tất cả
-                    </button>
+                        <button
+                            type="button"
+                            className={`${styles.filterButton} ${activeFilter === 'order' ? styles.filterActive : ''}`}
+                            onClick={() => setActiveFilter('order')}
+                        >
+                            <Package size={14} />
+                            Đơn hàng
+                        </button>
 
-                    <button
-                        type="button"
-                        className={`${styles.filterButton} ${activeFilter === 'order' ? styles.filterActive : ''}`}
-                        onClick={() => setActiveFilter('order')}
-                    >
-                        <Package size={14} />
-                        Đơn hàng
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`${styles.filterButton} ${activeFilter === 'category' ? styles.filterActive : ''}`}
-                        onClick={() => setActiveFilter('category')}
-                    >
-                        <Tag size={14} />
-                        Danh mục
-                    </button>
-                </div>
-            </div>
-
-            <div className={styles.activityContent}>
-                <div className={styles.activityContentHeader}>
-                    <div>
-                        <h2>Dòng thời gian</h2>
-                        <p>{totalCount.toLocaleString('vi-VN')} hoạt động được ghi nhận</p>
-                    </div>
-
-                    <div className={styles.liveIndicator}>
-                        <span />
-                        Nhật ký hoạt động
+                        <button
+                            type="button"
+                            className={`${styles.filterButton} ${
+                                activeFilter === 'category' ? styles.filterActive : ''
+                            }`}
+                            onClick={() => setActiveFilter('category')}
+                        >
+                            <Tag size={14} />
+                            Danh mục
+                        </button>
                     </div>
                 </div>
 
                 {isLoading && activities.length === 0 ? (
                     <div className={styles.loadingState}>
-                        <LoaderCircle size={25} className={styles.loadingIcon} />
-                        <span>Đang tải lịch sử hoạt động...</span>
+                        <LoaderCircle size={27} className={styles.loadingIcon} />
+                        <strong>Đang tải dữ liệu</strong>
+                        <span>Vui lòng đợi trong giây lát...</span>
                     </div>
                 ) : errorMessage && activities.length === 0 ? (
                     <div className={styles.emptyState}>
                         <div className={styles.emptyIcon}>
                             <Inbox size={27} />
                         </div>
-
-                        <h3>Không thể tải lịch sử hoạt động</h3>
+                        <h3>Không thể tải lịch sử</h3>
                         <p>{errorMessage}</p>
-
                         <button type="button" onClick={handleRetry}>
-                            <RefreshCw size={14} />
-                            Thử lại
+                            <RefreshCw size={15} />
+                            Thử tải lại
                         </button>
                     </div>
                 ) : groupedActivities.length > 0 ? (
@@ -374,66 +445,101 @@ export default function ActivityHistory() {
                             {groupedActivities.map((group) => (
                                 <div className={styles.dateGroup} key={group.key}>
                                     <div className={styles.dateHeading}>
-                                        <span className={styles.dateDot} />
-                                        <h3>{group.label}</h3>
+                                        <div className={styles.dateHeadingLine} />
+                                        <span className={styles.dateHeadingText}>{group.label}</span>
                                         <span className={styles.dateCount}>{group.items.length} hoạt động</span>
                                     </div>
 
                                     <div className={styles.timelineItems}>
-                                        {group.items.map((activity, index) => (
+                                        {group.items.map((activity) => (
                                             <article className={styles.timelineItem} key={activity.historyId}>
-                                                <div className={styles.avatarColumn}>
-                                                    <div className={styles.avatar}>
-                                                        {activity.actorAvatar ? (
-                                                            <img src={activity.actorAvatar} alt={activity.actorName} />
+                                                <div className={styles.timelineMarker}>
+                                                    <div className={styles.timelineDot}>
+                                                        {activity.type === 'order' ? (
+                                                            <Package size={15} />
                                                         ) : (
-                                                            <span>
-                                                                {getInitials(activity.actorName || 'Người dùng')}
-                                                            </span>
+                                                            <Tag size={15} />
                                                         )}
                                                     </div>
-
-                                                    {index !== group.items.length - 1 && (
-                                                        <div className={styles.timelineLine} />
-                                                    )}
                                                 </div>
 
                                                 <div className={styles.activityBody}>
-                                                    <div className={styles.activityAuthor}>
-                                                        <strong>{activity.actorName || 'Người dùng'}</strong>
+                                                    <div className={styles.activityTop}>
+                                                        <div className={styles.activityAuthor}>
+                                                            <div className={styles.avatar}>
+                                                                {activity.actorAvatar ? (
+                                                                    <img
+                                                                        src={activity.actorAvatar}
+                                                                        alt={activity.actorName}
+                                                                    />
+                                                                ) : (
+                                                                    <span>
+                                                                        {getInitials(
+                                                                            activity.actorName || 'Người dùng'
+                                                                        )}
+                                                                    </span>
+                                                                )}
+                                                            </div>
 
-                                                        <span className={styles.activityTime}>
-                                                            <Clock3 size={12} />
+                                                            <div className={styles.authorInfo}>
+                                                                <strong>{activity.actorName || 'Người dùng'}</strong>
+                                                                <span>
+                                                                    <UserRound size={12} />
+                                                                    Người thực hiện
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className={styles.activityTime}>
+                                                            <Clock3 size={13} />
                                                             {formatTime(activity.changedAt)}
-                                                        </span>
+                                                        </div>
                                                     </div>
 
-                                                    <div className={styles.messageBubble}>
-                                                        <p className={styles.actionText}>
-                                                            {activity.actionText} <strong>{activity.targetName}</strong>
-                                                            {activity.targetCode && (
-                                                                <>
-                                                                    {' · '}
-                                                                    <strong>{activity.targetCode}</strong>
-                                                                </>
-                                                            )}
-                                                        </p>
+                                                    <div className={styles.activityCard}>
+                                                        <div className={styles.actionHeader}>
+                                                            <div className={styles.actionContent}>
+                                                                <p className={styles.actionText}>
+                                                                    {activity.actionText}
+                                                                </p>
+                                                                <h3>{activity.targetName || 'Không xác định'}</h3>
+                                                                {activity.targetCode && (
+                                                                    <span className={styles.targetCode}>
+                                                                        {activity.targetCode}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+
+                                                            <span
+                                                                className={`${styles.typeBadge} ${
+                                                                    activity.type === 'order'
+                                                                        ? styles.orderBadge
+                                                                        : styles.categoryBadge
+                                                                }`}
+                                                            >
+                                                                {activity.type === 'order' ? 'Đơn hàng' : 'Danh mục'}
+                                                            </span>
+                                                        </div>
 
                                                         {activity.oldStatus || activity.newStatus ? (
                                                             <div className={styles.statusChange}>
                                                                 {activity.oldStatus && (
                                                                     <span
-                                                                        className={`${styles.statusBadge} ${getStatusClass(activity.oldStatus)}`}
+                                                                        className={`${styles.statusBadge} ${getStatusClass(
+                                                                            activity.oldStatus
+                                                                        )}`}
                                                                     >
                                                                         {getStatusLabel(activity.oldStatus)}
                                                                     </span>
                                                                 )}
 
-                                                                <ArrowRight size={14} className={styles.statusArrow} />
+                                                                <ArrowRight size={15} className={styles.statusArrow} />
 
                                                                 {activity.newStatus && (
                                                                     <span
-                                                                        className={`${styles.statusBadge} ${getStatusClass(activity.newStatus)}`}
+                                                                        className={`${styles.statusBadge} ${getStatusClass(
+                                                                            activity.newStatus
+                                                                        )}`}
                                                                     >
                                                                         {getStatusLabel(activity.newStatus)}
                                                                     </span>
@@ -442,76 +548,83 @@ export default function ActivityHistory() {
                                                         ) : null}
 
                                                         {activity.order && (
-                                                            <div className={styles.orderDetails}>
-                                                                {activity.order.customerName && (
-                                                                    <div className={styles.orderDetailItem}>
-                                                                        <span>Khách hàng</span>
-                                                                        <strong>{activity.order.customerName}</strong>
+                                                            <div className={styles.orderSummary}>
+                                                                <div className={styles.orderSummaryHeader}>
+                                                                    <div className={styles.customerInfo}>
+                                                                        <span className={styles.orderSectionLabel}>
+                                                                            THÔNG TIN ĐƠN HÀNG
+                                                                        </span>
+                                                                        <strong>
+                                                                            {activity.order.customerName ||
+                                                                                'Khách hàng'}
+                                                                        </strong>
+                                                                        {activity.order.customerPhone && (
+                                                                            <span>{activity.order.customerPhone}</span>
+                                                                        )}
                                                                     </div>
-                                                                )}
-
-                                                                {activity.order.customerPhone && (
-                                                                    <div className={styles.orderDetailItem}>
-                                                                        <span>Số điện thoại</span>
-                                                                        <strong>{activity.order.customerPhone}</strong>
-                                                                    </div>
-                                                                )}
-
-                                                                {activity.order.categoryName && (
-                                                                    <div className={styles.orderDetailItem}>
-                                                                        <span>Danh mục</span>
-                                                                        <strong>{activity.order.categoryName}</strong>
-                                                                    </div>
-                                                                )}
-
-                                                                {activity.order.quantity !== null &&
-                                                                    activity.order.quantity !== undefined && (
-                                                                        <div className={styles.orderDetailItem}>
-                                                                            <span>Số lượng</span>
-                                                                            <strong>
-                                                                                {formatNumber(activity.order.quantity)}
-                                                                            </strong>
-                                                                        </div>
-                                                                    )}
-
-                                                                {activity.order.sellingPrice !== null &&
-                                                                    activity.order.sellingPrice !== undefined && (
-                                                                        <div className={styles.orderDetailItem}>
-                                                                            <span>Giá bán</span>
-                                                                            <strong>
-                                                                                {formatCurrency(
-                                                                                    activity.order.sellingPrice
-                                                                                )}
-                                                                            </strong>
-                                                                        </div>
-                                                                    )}
-
-                                                                {activity.order.profit !== null &&
-                                                                    activity.order.profit !== undefined && (
-                                                                        <div className={styles.orderDetailItem}>
-                                                                            <span>Lợi nhuận</span>
-                                                                            <strong>
-                                                                                {formatCurrency(activity.order.profit)}
-                                                                            </strong>
-                                                                        </div>
-                                                                    )}
-
-                                                                {activity.order.paymentStatus && (
-                                                                    <div className={styles.orderDetailItem}>
-                                                                        <span>Thanh toán</span>
-                                                                        <strong
-                                                                            className={`${styles.statusText} ${getStatusClass(activity.order.paymentStatus)}`}
+                                                                    {activity.order.paymentStatus && (
+                                                                        <span
+                                                                            className={`${styles.paymentBadge} ${getStatusClass(activity.order.paymentStatus)}`}
                                                                         >
                                                                             {getStatusLabel(
                                                                                 activity.order.paymentStatus
                                                                             )}
-                                                                        </strong>
-                                                                    </div>
-                                                                )}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+
+                                                                <div className={styles.orderProductInfo}>
+                                                                    {activity.order.categoryName && (
+                                                                        <div>
+                                                                            <span>Danh mục</span>
+                                                                            <strong>
+                                                                                {activity.order.categoryName}
+                                                                            </strong>
+                                                                        </div>
+                                                                    )}
+                                                                    {activity.order.quantity !== null &&
+                                                                        activity.order.quantity !== undefined && (
+                                                                            <div>
+                                                                                <span>Số lượng</span>
+                                                                                <strong>
+                                                                                    {formatNumber(
+                                                                                        activity.order.quantity
+                                                                                    )}
+                                                                                </strong>
+                                                                            </div>
+                                                                        )}
+                                                                </div>
+
+                                                                <div className={styles.orderFinancials}>
+                                                                    {activity.order.sellingPrice !== null &&
+                                                                        activity.order.sellingPrice !== undefined && (
+                                                                            <div className={styles.financialItem}>
+                                                                                <span>Giá bán</span>
+                                                                                <strong>
+                                                                                    {formatCurrency(
+                                                                                        activity.order.sellingPrice
+                                                                                    )}
+                                                                                </strong>
+                                                                            </div>
+                                                                        )}
+                                                                    {activity.order.profit !== null &&
+                                                                        activity.order.profit !== undefined && (
+                                                                            <div
+                                                                                className={`${styles.financialItem} ${styles.profitItem}`}
+                                                                            >
+                                                                                <span>Lợi nhuận</span>
+                                                                                <strong>
+                                                                                    {formatCurrency(
+                                                                                        activity.order.profit
+                                                                                    )}
+                                                                                </strong>
+                                                                            </div>
+                                                                        )}
+                                                                </div>
 
                                                                 {activity.order.collectedAmount !== null &&
                                                                     activity.order.collectedAmount !== undefined && (
-                                                                        <div className={styles.orderDetailItem}>
+                                                                        <div className={styles.collectedInfo}>
                                                                             <span>Đã thu</span>
                                                                             <strong>
                                                                                 {formatCurrency(
@@ -525,30 +638,29 @@ export default function ActivityHistory() {
 
                                                         {activity.note && (
                                                             <div className={styles.activityNote}>
-                                                                <span className={styles.noteLine} />
+                                                                <span>Ghi chú</span>
                                                                 <p>{activity.note}</p>
                                                             </div>
                                                         )}
-                                                    </div>
 
-                                                    <div className={styles.activityMeta}>
-                                                        {activity.type === 'order' ? (
-                                                            <Package size={13} />
-                                                        ) : (
-                                                            <Tag size={13} />
-                                                        )}
+                                                        <div className={styles.activityMeta}>
+                                                            <div className={styles.metaItem}>
+                                                                <CalendarDays size={13} />
+                                                                <span>
+                                                                    Ngày ghi nhận: {formatFullDate(activity.changedAt)}
+                                                                </span>
+                                                            </div>
 
-                                                        <span>
-                                                            {activity.type === 'order' ? 'Đơn hàng' : 'Danh mục'}
-                                                        </span>
-
-                                                        <span className={styles.metaSeparator}>·</span>
-
-                                                        <span>{activity.targetCode || activity.targetName}</span>
-
-                                                        <span className={styles.metaSeparator}>·</span>
-
-                                                        <span>{formatFullDate(activity.changedAt)}</span>
+                                                            {activity.type === 'order' && activity.order?.orderDate && (
+                                                                <div className={styles.metaItem}>
+                                                                    <Package size={13} />
+                                                                    <span>
+                                                                        Ngày đặt:{' '}
+                                                                        {formatFullDate(activity.order.orderDate)}
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </article>
@@ -569,8 +681,8 @@ export default function ActivityHistory() {
                     </>
                 ) : isLoading ? (
                     <div className={styles.loadingState}>
-                        <LoaderCircle size={25} className={styles.loadingIcon} />
-                        <span>Đang cập nhật dữ liệu...</span>
+                        <LoaderCircle size={27} className={styles.loadingIcon} />
+                        <strong>Đang cập nhật dữ liệu</strong>
                     </div>
                 ) : (
                     <div className={styles.emptyState}>
@@ -579,7 +691,6 @@ export default function ActivityHistory() {
                         </div>
 
                         <h3>Chưa có hoạt động nào</h3>
-
                         <p>
                             {searchQuery
                                 ? 'Không tìm thấy hoạt động phù hợp với từ khóa của bạn.'
@@ -616,7 +727,12 @@ export default function ActivityHistory() {
                         )}
                     </button>
                 )}
+
+                <div className={styles.panelFooter}>
+                    <CheckCircle2 size={14} />
+                    <span>Dữ liệu hoạt động được lưu trữ tự động trong hệ thống.</span>
+                </div>
             </div>
-        </section>
+        </div>
     );
 }

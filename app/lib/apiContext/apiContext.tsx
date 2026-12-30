@@ -581,6 +581,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
     // Tạo đơn hàng
+
     const createOrder = useCallback(
         async (data: CreateOrderData): Promise<Order> => {
             const token = localStorage.getItem('accessToken') || accessToken;
@@ -593,33 +594,52 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 throw new Error('Chưa cấu hình địa chỉ API');
             }
 
+            const orderDate = data.order_date?.trim();
+
+            if (!orderDate || !/^\d{4}-\d{2}-\d{2}$/.test(orderDate)) {
+                throw new Error('Ngày đặt hàng không hợp lệ');
+            }
+
+            const [year, month, day] = orderDate.split('-').map(Number);
+            const date = new Date(Date.UTC(year, month - 1, day));
+
+            if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+                throw new Error('Ngày đặt hàng không tồn tại');
+            }
+
             try {
-                const response = await axios.post<CreateOrderResponse>(
-                    `${apiUrl}/orders/create-order`,
-                    {
-                        category_id: data.category_id,
-                        customer_name: data.customer_name.trim(),
-                        customer_phone: data.customer_phone?.trim() || undefined,
-                        customer_address: data.customer_address?.trim() || undefined,
-                        quantity: Number(data.quantity),
-                        cost_price: Number(data.cost_price),
-                        selling_price: Number(data.selling_price),
-                        order_date: data.order_date,
-                        note: data.note?.trim() || undefined,
+                const payload: CreateOrderData = {
+                    category_id: data.category_id,
+                    customer_name: data.customer_name.trim(),
+                    customer_phone: data.customer_phone?.trim() || undefined,
+                    customer_address: data.customer_address?.trim() || undefined,
+                    quantity: Number(data.quantity),
+                    cost_price: Number(data.cost_price),
+                    selling_price: Number(data.selling_price),
+                    order_date: orderDate,
+                    note: data.note?.trim() || undefined,
+                };
+
+                console.log('[CREATE ORDER PAYLOAD]', payload);
+
+                const response = await axios.post<CreateOrderResponse>(`${apiUrl}/orders/create-order`, payload, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
                     },
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            'Content-Type': 'application/json',
-                        },
-                    }
-                );
+                });
 
                 const result = response.data?.order;
 
                 if (!result) {
                     throw new Error('Dữ liệu đơn hàng từ máy chủ không hợp lệ');
                 }
+
+                console.log('[CREATE ORDER RESPONSE]', {
+                    requestedOrderDate: orderDate,
+                    savedOrderDate: result.order_date,
+                    createdAt: result.created_at,
+                });
 
                 toast.success(response.data.message || 'Tạo đơn hàng thành công');
 
