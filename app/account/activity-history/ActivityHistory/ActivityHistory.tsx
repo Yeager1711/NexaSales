@@ -23,6 +23,8 @@ import { useApi, type ActivityItem } from '../../../lib/apiContext/apiContext';
 
 type ActivityFilter = 'all' | 'order' | 'category';
 
+const TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
 const STATUS_LABELS: Record<string, string> = {
     ordered: 'Đã đặt hàng',
     shipping: 'Đang vận chuyển',
@@ -68,34 +70,55 @@ const getStatusClass = (status?: string | null) => {
     return styles.statusNeutral;
 };
 
+const getVietnamDateParts = (date: Date) => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).formatToParts(date);
+
+    return {
+        year: parts.find((part) => part.type === 'year')?.value || '',
+        month: parts.find((part) => part.type === 'month')?.value || '',
+        day: parts.find((part) => part.type === 'day')?.value || '',
+    };
+};
+
 const getDateKey = (date: Date) => {
-    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    const { year, month, day } = getVietnamDateParts(date);
+    return `${year}-${month}-${day}`;
 };
 
 const getDateLabel = (date: Date) => {
     const today = new Date();
-    const yesterday = new Date();
-    yesterday.setDate(today.getDate() - 1);
+    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
 
     if (getDateKey(date) === getDateKey(today)) return 'Hôm nay';
     if (getDateKey(date) === getDateKey(yesterday)) return 'Hôm qua';
 
-    return date.toLocaleDateString('vi-VN', {
+    return new Intl.DateTimeFormat('vi-VN', {
+        timeZone: TIME_ZONE,
         day: '2-digit',
         month: 'long',
         year: 'numeric',
-    });
+    }).format(date);
 };
 
-const formatTime = (value: string) => {
+const formatTime = (value: string | Date) => {
+    if (!value) return '';
+
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) return '';
 
-    return date.toLocaleTimeString('vi-VN', {
+    return new Intl.DateTimeFormat('vi-VN', {
+        timeZone: TIME_ZONE,
         hour: '2-digit',
         minute: '2-digit',
-    });
+        second: '2-digit',
+        hour12: false,
+    }).format(date);
 };
 
 const formatFullDate = (value?: string | null) => {
@@ -111,11 +134,12 @@ const formatFullDate = (value?: string | null) => {
 
     if (Number.isNaN(date.getTime())) return '—';
 
-    return date.toLocaleDateString('vi-VN', {
+    return new Intl.DateTimeFormat('vi-VN', {
+        timeZone: TIME_ZONE,
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
-    });
+    }).format(date);
 };
 
 const formatNumber = (value: number | string | null | undefined) => {
