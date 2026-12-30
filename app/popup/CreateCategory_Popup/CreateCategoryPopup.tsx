@@ -1,24 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, X } from 'lucide-react';
-import styles from './Create_Category__Popup.module.css'; // chỉnh path cho đúng
+import { Plus, X, PackageCheck, PackageX } from 'lucide-react';
+import styles from './Create_Category__Popup.module.css';
+
+type StockStatus = 'in_stock' | 'out_of_stock';
 
 interface CreateCategoryPopupProps {
     isOpen: boolean;
     isCreating: boolean;
     onClose: () => void;
-    onSubmit: (data: { category_name: string; description?: string }) => Promise<void>;
+    onSubmit: (data: { category_name: string; stock_status: StockStatus }) => Promise<void>;
 }
 
 export default function CreateCategoryPopup({ isOpen, isCreating, onClose, onSubmit }: CreateCategoryPopupProps) {
     const [categoryName, setCategoryName] = useState('');
-    const [categoryDescription, setCategoryDescription] = useState('');
+    const [stockStatus, setStockStatus] = useState<StockStatus>('in_stock');
 
     useEffect(() => {
         if (!isOpen) {
             setCategoryName('');
-            setCategoryDescription('');
+            setStockStatus('in_stock');
             return;
         }
 
@@ -43,11 +45,12 @@ export default function CreateCategoryPopup({ isOpen, isCreating, onClose, onSub
         event.preventDefault();
 
         const trimmedName = categoryName.trim();
+
         if (!trimmedName || isCreating) return;
 
         await onSubmit({
             category_name: trimmedName,
-            description: categoryDescription.trim() || undefined,
+            stock_status: stockStatus,
         });
     };
 
@@ -106,16 +109,43 @@ export default function CreateCategoryPopup({ isOpen, isCreating, onClose, onSub
                     </div>
 
                     <div className={styles.categoryField}>
-                        <label htmlFor="categoryDescription">Mô tả</label>
+                        <label>
+                            Tình trạng hàng hóa <span>*</span>
+                        </label>
 
-                        <textarea
-                            id="categoryDescription"
-                            value={categoryDescription}
-                            onChange={(event) => setCategoryDescription(event.target.value)}
-                            placeholder="Nhập mô tả cho danh mục (không bắt buộc)"
-                            rows={4}
-                            disabled={isCreating}
-                        />
+                        <div className={styles.stockStatusOptions}>
+                            <button
+                                type="button"
+                                className={`${styles.stockStatusOption} ${
+                                    stockStatus === 'in_stock' ? styles.stockStatusActive : ''
+                                }`}
+                                onClick={() => setStockStatus('in_stock')}
+                                disabled={isCreating}
+                                aria-pressed={stockStatus === 'in_stock'}
+                            >
+                                <PackageCheck size={19} />
+                                <span>
+                                    <strong>Còn hàng</strong>
+                                    <small>Sản phẩm hiện có sẵn</small>
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`${styles.stockStatusOption} ${
+                                    stockStatus === 'out_of_stock' ? styles.stockStatusOutActive : ''
+                                }`}
+                                onClick={() => setStockStatus('out_of_stock')}
+                                disabled={isCreating}
+                                aria-pressed={stockStatus === 'out_of_stock'}
+                            >
+                                <PackageX size={19} />
+                                <span>
+                                    <strong>Hết hàng</strong>
+                                    <small>Sản phẩm hiện không có sẵn</small>
+                                </span>
+                            </button>
+                        </div>
                     </div>
 
                     <div className={styles.categoryPopupFooter}>

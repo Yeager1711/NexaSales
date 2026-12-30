@@ -13,7 +13,7 @@
 }
 .categoryBackdrop .categoryPopup {
   width: 100%;
-  max-width: 48rem;
+  max-width: 50rem;
   max-height: calc(100vh - 4rem);
   overflow-y: auto;
   background: #fffefa;
@@ -90,8 +90,7 @@
 .categoryBackdrop .categoryPopup .categoryForm .categoryField label span {
   color: #c45d4d;
 }
-.categoryBackdrop .categoryPopup .categoryForm .categoryField input,
-.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea {
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input {
   width: 100%;
   padding: 1.3rem 1.5rem;
   color: #202a26;
@@ -103,41 +102,97 @@
   font-size: 16px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.categoryBackdrop .categoryPopup .categoryForm .categoryField input::-moz-placeholder, .categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::-moz-placeholder {
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input::-moz-placeholder {
   font-size: 1.4rem;
   color: #a5aea8;
 }
-.categoryBackdrop .categoryPopup .categoryForm .categoryField input::placeholder,
-.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea::placeholder {
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input::placeholder {
   font-size: 1.4rem;
   color: #a5aea8;
 }
-.categoryBackdrop .categoryPopup .categoryForm .categoryField input:focus,
-.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea:focus {
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input:focus {
   border-color: #315f4c;
   box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.1);
 }
-.categoryBackdrop .categoryPopup .categoryForm .categoryField input:disabled,
-.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea:disabled {
+.categoryBackdrop .categoryPopup .categoryForm .categoryField input:disabled {
   opacity: 0.6;
   background: #f4f5ef;
   cursor: not-allowed;
-}
-.categoryBackdrop .categoryPopup .categoryForm .categoryField textarea {
-  min-height: 10rem;
-  resize: vertical;
-  line-height: 1.6;
 }
 .categoryBackdrop .categoryPopup .categoryForm .categoryField .categoryHint {
   color: #7d8982;
   font-size: 1.25rem;
   line-height: 1.5;
 }
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-width: 0;
+  padding: 1.5rem;
+  color: #7d8982;
+  background: #fffefa;
+  border: 1px solid #e8ece7;
+  border-radius: 1.2rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption:hover:not(:disabled) {
+  border-color: #315f4c;
+  background: #f8faf6;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption strong {
+  color: #202a26;
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption small {
+  color: #7d8982;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption.stockStatusActive {
+  border-color: #315f4c;
+  background: rgba(49, 95, 76, 0.07);
+  box-shadow: 0 0 0 1px #315f4c;
+  color: #315f4c;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption.stockStatusOutActive {
+  border-color: rgba(220, 53, 69, 0.65);
+  background: rgba(220, 53, 69, 0.07);
+  box-shadow: 0 0 0 1px rgba(220, 53, 69, 0.45);
+  color: #dc3545;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption.stockStatusOutActive strong {
+  color: #dc3545;
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption.stockStatusOutActive small {
+  color: rgba(220, 53, 69, 0.75);
+}
+.categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions .stockStatusOption.stockStatusOutActive:hover:not(:disabled) {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+}
 .categoryBackdrop .categoryPopup .categoryPopupFooter {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
-  padding-top: 1.8rem;
+  padding: 1.8rem 2.8rem 2.6rem;
   border-top: 1px solid #e8ece7;
 }
 .categoryBackdrop .categoryPopup .categoryPopupFooter .categoryCancelButton,
@@ -228,10 +283,14 @@
     gap: 1.8rem;
     padding: 2rem;
   }
-  .categoryBackdrop .categoryPopup .categoryForm .categoryPopupFooter {
-    flex-direction: column-reverse;
+  .categoryBackdrop .categoryPopup .categoryForm .categoryField .stockStatusOptions {
+    grid-template-columns: 1fr;
   }
-  .categoryBackdrop .categoryPopup .categoryForm .categoryPopupFooter button {
+  .categoryBackdrop .categoryPopup .categoryPopupFooter {
+    flex-direction: column-reverse;
+    padding: 1.8rem 2rem 2rem;
+  }
+  .categoryBackdrop .categoryPopup .categoryPopupFooter button {
     width: 100%;
   }
 }/*# sourceMappingURL=Create_Category__Popup.module.css.map */

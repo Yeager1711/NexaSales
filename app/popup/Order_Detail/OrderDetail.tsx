@@ -18,7 +18,6 @@ import {
     Ban,
     Clock3,
     AlertTriangle,
-    ClipboardList,
 } from 'lucide-react';
 import styles from './OrderDetail.module.css';
 import { useApi } from '../../lib/apiContext/apiContext';
@@ -46,7 +45,6 @@ export interface OrderDetailsData {
 
 interface OrderDetailsProps {
     order: OrderDetailsData | null;
-    orders?: OrderDetailsData[];
     isOpen: boolean;
     showDeleteConfirm: boolean;
     isDeleting: boolean;
@@ -55,6 +53,7 @@ interface OrderDetailsProps {
     onShowDeleteConfirm: () => void;
     onCancelDelete: () => void;
     onPaymentUpdated?: (orderId: string, paymentStatus: string) => void;
+    onDataUpdated?: () => Promise<void> | void;
 }
 
 const formatCurrency = (value?: number) => `${(value || 0).toLocaleString('vi-VN')}đ`;
@@ -107,7 +106,6 @@ const statusIcons = {
 
 export default function OrderDetails({
     order,
-    orders = [],
     isOpen,
     showDeleteConfirm,
     isDeleting,
@@ -116,12 +114,12 @@ export default function OrderDetails({
     onShowDeleteConfirm,
     onCancelDelete,
     onPaymentUpdated,
+    onDataUpdated,
 }: OrderDetailsProps) {
     const { updateOrderStatus, confirmOrderPayment } = useApi();
 
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
     const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
-    const [showOutOfStockOrders, setShowOutOfStockOrders] = useState(false);
 
     const [currentStatus, setCurrentStatus] = useState<OrderStatus | undefined>(
         order?.status as OrderStatus | undefined
@@ -132,16 +130,7 @@ export default function OrderDetails({
     useEffect(() => {
         setCurrentStatus(order?.status as OrderStatus | undefined);
         setCurrentPaymentStatus(order?.paymentStatus || 'pending');
-        setShowOutOfStockOrders(false);
     }, [order?.orderId, order?.status, order?.paymentStatus]);
-
-    const relatedOutOfStockOrders = order
-        ? orders.filter(
-              (item) =>
-                  item.status === 'out-of-stock' &&
-                  item.product.trim().toLowerCase() === order.product.trim().toLowerCase()
-          )
-        : [];
 
     if (!isOpen || !order) return null;
 
@@ -181,6 +170,8 @@ export default function OrderDetails({
             const updatedStatus = result.order.order_status as OrderStatus;
 
             setCurrentStatus(updatedStatus);
+
+            await onDataUpdated?.();
         } catch (error) {
             console.error('[UPDATE ORDER STATUS ERROR]', error);
         } finally {
@@ -214,6 +205,8 @@ export default function OrderDetails({
             }
 
             setCurrentStatus(updatedStatus);
+
+            await onDataUpdated?.();
         } catch (error) {
             console.error('[CONFIRM PAYMENT AND COMPLETE ORDER ERROR]', error);
         } finally {
@@ -531,19 +524,6 @@ export default function OrderDetails({
 
                     <div className={styles.deleteOrderArea}>
                         <div className={styles.orderFooterActions}>
-                            {isOutOfStock && !showDeleteConfirm && (
-                                <button
-                                    type="button"
-                                    className={styles.availableStockButton}
-                                    onClick={() => setShowOutOfStockOrders(true)}
-                                    disabled={isDeleting}
-                                >
-                                    <ClipboardList size={17} />
-                                    Đã có hàng
-                                    <span>{relatedOutOfStockOrders.length}</span>
-                                </button>
-                            )}
-
                             {!showDeleteConfirm ? (
                                 <button
                                     type="button"
@@ -612,86 +592,6 @@ export default function OrderDetails({
                     </div>
                 </div>
             </div>
-
-            {showOutOfStockOrders && (
-                <div className={styles.stockOrdersBackdrop} onClick={() => setShowOutOfStockOrders(false)}>
-                    <div className={styles.stockOrdersModal} onClick={(event) => event.stopPropagation()}>
-                        <div className={styles.stockOrdersHeader}>
-                            <div className={styles.stockOrdersHeading}>
-                                <div className={styles.stockOrdersIcon}>
-                                    <Package size={21} />
-                                </div>
-
-                                <div>
-                                    <h3>Danh sách đơn đặt trước</h3>
-                                    <p>{order.product}</p>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                className={styles.stockOrdersClose}
-                                onClick={() => setShowOutOfStockOrders(false)}
-                                aria-label="Đóng danh sách"
-                            >
-                                <X size={19} />
-                            </button>
-                        </div>
-
-                        <div className={styles.stockOrdersSummary}>
-                            <span>Đơn hàng đang chờ sản phẩm</span>
-                            <strong>{relatedOutOfStockOrders.length} đơn hàng</strong>
-                        </div>
-
-                        <div className={styles.stockOrdersList}>
-                            {relatedOutOfStockOrders.length > 0 ? (
-                                relatedOutOfStockOrders.map((item) => (
-                                    <div key={item.orderId} className={styles.stockOrderItem}>
-                                        <div className={styles.stockOrderTop}>
-                                            <strong>#{item.id}</strong>
-                                            <span>Hết hàng</span>
-                                        </div>
-
-                                        <div className={styles.stockOrderCustomer}>
-                                            <UserRound size={15} />
-                                            <strong>{item.customer}</strong>
-                                        </div>
-
-                                        <div className={styles.stockOrderDetails}>
-                                            <div>
-                                                <CalendarDays size={14} />
-                                                <span>{item.date}</span>
-                                            </div>
-
-                                            <div>
-                                                <Package size={14} />
-                                                <span>{item.quantity.toLocaleString('vi-VN')} sản phẩm</span>
-                                            </div>
-                                        </div>
-
-                                        <div className={styles.stockOrderRevenue}>
-                                            <span>Giá trị đơn hàng</span>
-                                            <strong>{formatCurrency(item.revenue)}</strong>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className={styles.stockOrdersEmpty}>
-                                    <PackageCheck size={30} />
-                                    <strong>Không có đơn đặt trước</strong>
-                                    <p>Hiện chưa có đơn hàng nào hết hàng cho sản phẩm này.</p>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className={styles.stockOrdersFooter}>
-                            <button type="button" onClick={() => setShowOutOfStockOrders(false)}>
-                                Đóng danh sách
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

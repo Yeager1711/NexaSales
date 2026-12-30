@@ -450,7 +450,7 @@
     padding: 1rem;
   }
   .categoryPopup {
-    max-height: calc(100vh - 2rem);
+    max-height: 95%;
     padding: 2rem;
     border-radius: 1.6rem;
   }

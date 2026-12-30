@@ -68,15 +68,27 @@ export interface LoginResponse {
 }
 
 // Category
+export type CategoryStockStatus = 'in_stock' | 'out_of_stock';
+
 export interface CreateCategoryData {
     category_name: string;
-    description?: string;
+    stock_status: CategoryStockStatus;
+}
+
+export interface UpdateCategoryData {
+    stock_status: CategoryStockStatus;
+}
+
+export interface UpdateCategoryResponse {
+    success: boolean;
+    message: string;
+    category: Category;
 }
 
 export interface Category {
     category_id: string;
     category_name: string;
-    description: string | null;
+    stock_status: CategoryStockStatus;
     is_active: boolean;
     created_at: string;
     updated_at: string | null;
@@ -130,6 +142,7 @@ export interface Order {
     category: {
         category_id: string;
         category_name: string;
+        stock_status?: CategoryStockStatus;
     };
     customer: OrderCustomer;
     quantity: number;
@@ -204,6 +217,7 @@ interface ApiContextType {
     getUserProfile: () => Promise<UserProfile>;
     getCategories: (isActive?: boolean) => Promise<Category[]>;
     createCategory: (data: CreateCategoryData) => Promise<Category>;
+    updateCategory: (categoryId: string, data: UpdateCategoryData) => Promise<Category>;
     createOrder: (data: CreateOrderData) => Promise<Order>;
     getAllOrders: () => Promise<Order[]>;
     deleteOrder: (orderId: string) => Promise<DeleteOrderResponse>;
@@ -426,7 +440,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                     `${apiUrl}/categories`,
                     {
                         category_name: data.category_name.trim(),
-                        description: data.description?.trim() || undefined,
+                        stock_status: data.stock_status,
                     },
                     {
                         headers: {
@@ -445,6 +459,62 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 }
 
                 const message = getErrorMessage(err, 'Không thể tạo danh mục');
+
+                showToastError(message);
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
+    // Cập nhật trạng thái danh mục
+    const updateCategory = useCallback(
+        async (categoryId: string, data: UpdateCategoryData): Promise<Category> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            if (!categoryId?.trim()) {
+                throw new Error('Mã danh mục không hợp lệ');
+            }
+
+            if (!['in_stock', 'out_of_stock'].includes(data.stock_status)) {
+                throw new Error('Trạng thái hàng không hợp lệ');
+            }
+
+            try {
+                const response = await axios.patch<UpdateCategoryResponse>(
+                    `${apiUrl}/categories/${encodeURIComponent(categoryId.trim())}`,
+                    {
+                        stock_status: data.stock_status,
+                    },
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                if (!response.data?.success || !response.data?.category?.category_id) {
+                    throw new Error('Dữ liệu cập nhật danh mục từ máy chủ không hợp lệ');
+                }
+
+                toast.success(response.data.message || 'Cập nhật trạng thái danh mục thành công');
+
+                return response.data.category;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể cập nhật trạng thái danh mục. Vui lòng thử lại.');
 
                 showToastError(message);
                 throw new Error(message);
@@ -604,6 +674,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         },
         [accessToken, getErrorMessage, logout]
     );
+
     // Cập nhật trạng thái đơn hàng
     const updateOrderStatus = useCallback(
         async (orderId: string, data: UpdateOrderStatusData): Promise<UpdateOrderStatusResponse> => {
@@ -714,6 +785,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         logout,
         getUserProfile,
         createCategory,
+        updateCategory,
         getCategories,
         createOrder,
         getAllOrders,

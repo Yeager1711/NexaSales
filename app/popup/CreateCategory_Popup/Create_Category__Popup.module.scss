@@ -13,7 +13,7 @@
 
     .categoryPopup {
         width: 100%;
-        max-width: 48rem;
+        max-width: 50rem;
         max-height: calc(100vh - 4rem);
         overflow-y: auto;
         background: #fffefa;
@@ -99,8 +99,7 @@
                     }
                 }
 
-                input,
-                textarea {
+                input {
                     width: 100%;
                     padding: 1.3rem 1.5rem;
                     color: #202a26;
@@ -113,7 +112,7 @@
                     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
                     &::placeholder {
-                    font-size: 1.4rem;
+                        font-size: 1.4rem;
                         color: #a5aea8;
                     }
 
@@ -129,16 +128,86 @@
                     }
                 }
 
-                textarea {
-                    min-height: 10rem;
-                    resize: vertical;
-                    line-height: 1.6;
-                }
-
                 .categoryHint {
                     color: #7d8982;
                     font-size: 1.25rem;
                     line-height: 1.5;
+                }
+
+                .stockStatusOptions {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 1.2rem;
+
+                    .stockStatusOption {
+                        display: flex;
+                        align-items: center;
+                        gap: 1.2rem;
+                        min-width: 0;
+                        padding: 1.5rem;
+                        color: #7d8982;
+                        background: #fffefa;
+                        border: 1px solid #e8ece7;
+                        border-radius: 1.2rem;
+                        text-align: left;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+
+                        &:hover:not(:disabled) {
+                            border-color: #315f4c;
+                            background: #f8faf6;
+                        }
+
+                        &:disabled {
+                            opacity: 0.6;
+                            cursor: not-allowed;
+                        }
+
+                        span {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 0.4rem;
+                        }
+
+                        strong {
+                            color: #202a26;
+                            font-size: 1.35rem;
+                            font-weight: 650;
+                        }
+
+                        small {
+                            color: #7d8982;
+                            font-size: 1.2rem;
+                            line-height: 1.5;
+                        }
+
+                        &.stockStatusActive {
+                            border-color: #315f4c;
+                            background: rgba(49, 95, 76, 0.07);
+                            box-shadow: 0 0 0 1px #315f4c;
+                            color: #315f4c;
+                        }
+
+                        &.stockStatusOutActive {
+                            border-color: rgba(220, 53, 69, 0.65);
+                            background: rgba(220, 53, 69, 0.07);
+                            box-shadow: 0 0 0 1px rgba(220, 53, 69, 0.45);
+                            color: #dc3545;
+
+                            strong {
+                                color: #dc3545;
+                            }
+
+                            small {
+                                color: rgba(220, 53, 69, 0.75);
+                            }
+
+                            &:hover:not(:disabled) {
+                                border-color: #dc3545;
+                                background: rgba(220, 53, 69, 0.1);
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -147,7 +216,7 @@
             display: flex;
             justify-content: flex-end;
             gap: 1rem;
-            padding-top: 1.8rem;
+            padding: 1.8rem 2.8rem 2.6rem;
             border-top: 1px solid #e8ece7;
 
             .categoryCancelButton,
@@ -253,12 +322,19 @@
                 gap: 1.8rem;
                 padding: 2rem;
 
-                .categoryPopupFooter {
-                    flex-direction: column-reverse;
-
-                    button {
-                        width: 100%;
+                .categoryField {
+                    .stockStatusOptions {
+                        grid-template-columns: 1fr;
                     }
+                }
+            }
+
+            .categoryPopupFooter {
+                flex-direction: column-reverse;
+                padding: 1.8rem 2rem 2rem;
+
+                button {
+                    width: 100%;
                 }
             }
         }

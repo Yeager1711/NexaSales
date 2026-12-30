@@ -21,10 +21,11 @@ import {
 import { showToastError } from 'app/Ultils/toast';
 import styles from './styles/home.module.scss';
 import LoginPopup from './v2/login/Login';
-import { useApi, type UserProfile, type Order as ApiOrder } from './lib/apiContext/apiContext';
+import { useApi, type UserProfile, type Order as ApiOrder, type CreateCategoryData } from './lib/apiContext/apiContext';
 import CreateCategoryPopup from './popup/CreateCategory_Popup/CreateCategoryPopup';
 import CreateOrderPopup from './popup/CreateOrder_Popup/CreateOrderPopup';
 import OrderDetails from './popup/Order_Detail/OrderDetail';
+import ManageCategoryPopup from './popup/ManageCategory_Popup/ManageCategoryPopup';
 
 type Product = string;
 type OrderStatus = 'ordered' | 'shipping' | 'received' | 'distributed' | 'completed' | 'out-of-stock';
@@ -341,6 +342,8 @@ export default function OrderManagement() {
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [drawerVisible, setDrawerVisible] = useState(false);
 
+    const [isManageCategoryOpen, setIsManageCategoryOpen] = useState(false);
+
     const productOptions = useMemo<SelectOption[]>(() => {
         const products = Array.from(
             new Set(orders.map((order) => order.product).filter((product) => Boolean(product?.trim())))
@@ -395,10 +398,10 @@ export default function OrderManagement() {
     }, [accessToken, getUserProfile]);
 
     /* ---------- LOAD ORDERS ---------- */
-
     const fetchOrders = useCallback(async () => {
         if (!accessToken) {
             setOrders([]);
+            setSelectedOrder(null);
             setIsLoadingOrders(false);
             return;
         }
@@ -407,7 +410,15 @@ export default function OrderManagement() {
 
         try {
             const result = await getAllOrders();
-            setOrders(result.map(mapApiOrder));
+            const updatedOrders = result.map(mapApiOrder);
+
+            setOrders(updatedOrders);
+
+            setSelectedOrder((currentSelected) => {
+                if (!currentSelected) return null;
+
+                return updatedOrders.find((item) => item.orderId === currentSelected.orderId) || currentSelected;
+            });
         } catch (error) {
             console.error('[GET ALL ORDERS ERROR]', error);
             showToastError(error instanceof Error ? error.message : 'Không thể tải danh sách đơn hàng');
@@ -416,9 +427,25 @@ export default function OrderManagement() {
         }
     }, [accessToken, getAllOrders]);
 
+    const handleCategoryUpdated = async () => {
+        await fetchOrders();
+    };
+
     useEffect(() => {
         void fetchOrders();
     }, [fetchOrders]);
+
+    const handlePaymentUpdated = (orderId: string, paymentStatus: string) => {
+        const updatedPaymentStatus: PaymentStatus = paymentStatus === 'paid' ? 'paid' : 'pending';
+
+        setOrders((current) =>
+            current.map((item) => (item.orderId === orderId ? { ...item, paymentStatus: updatedPaymentStatus } : item))
+        );
+
+        setSelectedOrder((current) =>
+            current?.orderId === orderId ? { ...current, paymentStatus: updatedPaymentStatus } : current
+        );
+    };
 
     /* ---------- USER MENU ---------- */
 
@@ -449,7 +476,7 @@ export default function OrderManagement() {
 
     /* ---------- CATEGORY ---------- */
 
-    const handleCreateCategory = async (data: { category_name: string; description?: string }) => {
+    const handleCreateCategory = async (data: CreateCategoryData) => {
         if (!accessToken) {
             setIsCategoryPopupOpen(false);
             setIsLoginOpen(true);
@@ -837,6 +864,22 @@ export default function OrderManagement() {
                                 <Plus size={17} strokeWidth={2} />
                                 <span>Thêm danh mục</span>
                             </button>
+
+                            <button
+                                type="button"
+                                className={styles.addCategoryButton}
+                                onClick={() => {
+                                    if (!accessToken) {
+                                        setIsLoginOpen(true);
+                                        return;
+                                    }
+
+                                    setIsManageCategoryOpen(true);
+                                }}
+                            >
+                                <Package size={17} strokeWidth={2} />
+                                <span>Quản lý danh mục</span>
+                            </button>
                         </div>
                     </div>
 
@@ -1012,6 +1055,12 @@ export default function OrderManagement() {
                 </footer>
             </div>
 
+            <ManageCategoryPopup
+                isOpen={isManageCategoryOpen}
+                onClose={() => setIsManageCategoryOpen(false)}
+                onUpdated={handleCategoryUpdated}
+            />
+            
             <CreateOrderPopup
                 isOpen={isOrderPopupOpen}
                 onClose={() => setIsOrderPopupOpen(false)}
@@ -1034,6 +1083,8 @@ export default function OrderManagement() {
                 onDelete={handleDeleteOrder}
                 onShowDeleteConfirm={() => setShowDeleteConfirm(true)}
                 onCancelDelete={() => setShowDeleteConfirm(false)}
+                onPaymentUpdated={handlePaymentUpdated}
+                onDataUpdated={fetchOrders}
             />
 
             <LoginPopup
