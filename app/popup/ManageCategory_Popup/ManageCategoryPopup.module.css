@@ -438,7 +438,7 @@
     padding: 1rem;
   }
   .modal {
-    max-height: 90vh;
+    max-height: 90%;
     border-radius: 1.3rem;
   }
   .header,

@@ -201,6 +201,42 @@ export interface UpdateOrderStatusResponse {
     history: OrderStatusHistory;
 }
 
+// Activity History
+export type ActivityType = 'order' | 'category';
+
+export interface ActivityItem {
+    historyId: string;
+    type: ActivityType;
+    actorName: string;
+    actorAvatar: string | null;
+    actionText: string;
+    targetName: string;
+    targetCode: string | null;
+    oldStatus: string | null;
+    newStatus: string | null;
+    note: string | null;
+    changedAt: string;
+    customerName?: string | null;
+    categoryName?: string | null;
+}
+
+export interface ActivityHistoryQuery {
+    page?: number;
+    limit?: number;
+    type?: 'all' | 'order' | 'category';
+    search?: string;
+}
+
+export interface ActivityHistoryResponse {
+    message: string;
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasMore: boolean;
+    activities: ActivityItem[];
+}
+
 export interface ConfirmOrderPaymentResponse {
     message: string;
     payment_status: string;
@@ -223,6 +259,7 @@ interface ApiContextType {
     deleteOrder: (orderId: string) => Promise<DeleteOrderResponse>;
     updateOrderStatus: (orderId: string, data: UpdateOrderStatusData) => Promise<UpdateOrderStatusResponse>;
     confirmOrderPayment: (orderId: string) => Promise<ConfirmOrderPaymentResponse>;
+    getActivityHistory: (query?: ActivityHistoryQuery) => Promise<ActivityHistoryResponse>;
 }
 
 const ApiContext = createContext<ApiContextType | undefined>(undefined);
@@ -778,6 +815,54 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         [accessToken, getErrorMessage, logout]
     );
 
+    // Lấy lịch sử hoạt động
+    const getActivityHistory = useCallback(
+        async (query: ActivityHistoryQuery = {}): Promise<ActivityHistoryResponse> => {
+            const token = localStorage.getItem('accessToken') || accessToken;
+
+            if (!token) {
+                throw new Error('Vui lòng đăng nhập');
+            }
+
+            if (!apiUrl) {
+                throw new Error('Chưa cấu hình địa chỉ API');
+            }
+
+            try {
+                const response = await axios.get<ActivityHistoryResponse>(
+                    `${apiUrl}/activity-history/get-activity-history`,
+                    {
+                        params: {
+                            page: query.page ?? 1,
+                            limit: query.limit ?? 20,
+                            type: query.type ?? 'all',
+                            search: query.search?.trim() || undefined,
+                        },
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                        },
+                    }
+                );
+
+                if (!Array.isArray(response.data?.activities)) {
+                    throw new Error('Dữ liệu lịch sử hoạt động từ máy chủ không hợp lệ');
+                }
+
+                return response.data;
+            } catch (err: unknown) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) {
+                    logout();
+                }
+
+                const message = getErrorMessage(err, 'Không thể lấy lịch sử hoạt động. Vui lòng thử lại.');
+
+                throw new Error(message);
+            }
+        },
+        [accessToken, getErrorMessage, logout]
+    );
+
     const value: ApiContextType = {
         accessToken,
         login,
@@ -792,6 +877,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteOrder,
         updateOrderStatus,
         confirmOrderPayment,
+        getActivityHistory,
     };
 
     return <ApiContext.Provider value={value}>{isReady ? children : null}</ApiContext.Provider>;

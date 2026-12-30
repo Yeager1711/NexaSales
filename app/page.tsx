@@ -18,6 +18,7 @@ import {
     UserRound,
     X,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { showToastError } from 'app/Ultils/toast';
 import styles from './styles/home.module.scss';
 import LoginPopup from './v2/login/Login';
@@ -317,6 +318,8 @@ function getLatestStatusHistory(order: Order) {
 export default function OrderManagement() {
     const { accessToken, getUserProfile, logout, createCategory, getAllOrders, deleteOrder } = useApi();
 
+    const router = useRouter();
+
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [isLoadingProfile, setIsLoadingProfile] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
@@ -343,6 +346,23 @@ export default function OrderManagement() {
     const [drawerVisible, setDrawerVisible] = useState(false);
 
     const [isManageCategoryOpen, setIsManageCategoryOpen] = useState(false);
+
+    const [showActionMenu, setShowActionMenu] = useState(false);
+    const actionMenuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (actionMenuRef.current && !actionMenuRef.current.contains(event.target as Node)) {
+                setShowActionMenu(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
 
     const productOptions = useMemo<SelectOption[]>(() => {
         const products = Array.from(
@@ -844,42 +864,126 @@ export default function OrderManagement() {
                                 <span>{filteredOrders.length.toString().padStart(2, '0')} ĐƠN HÀNG</span>
                             </div>
 
-                            <button type="button" className={styles.addCategoryButton} onClick={openCreateOrderPopup}>
-                                <Plus size={17} strokeWidth={2} />
-                                <span>Tạo đơn hàng</span>
-                            </button>
+                            <div className={styles.actionMenuWrap} ref={actionMenuRef}>
+                                <button
+                                    type="button"
+                                    className={`${styles.actionMenuTrigger} ${showActionMenu ? styles.actionMenuTriggerActive : ''}`}
+                                    onClick={() => setShowActionMenu((previous) => !previous)}
+                                    aria-expanded={showActionMenu}
+                                >
+                                    <Plus size={17} strokeWidth={2.2} />
+                                    <span>Thao tác</span>
+                                    <ChevronDown
+                                        size={15}
+                                        className={`${styles.actionMenuChevron} ${showActionMenu ? styles.actionMenuChevronOpen : ''}`}
+                                    />
+                                </button>
 
-                            <button
-                                type="button"
-                                className={styles.addCategoryButton}
-                                onClick={() => {
-                                    if (!accessToken) {
-                                        setIsLoginOpen(true);
-                                        return;
-                                    }
+                                {showActionMenu && (
+                                    <div className={styles.actionDropdown}>
+                                        <div className={styles.actionDropdownHeader}>
+                                            <span>QUẢN LÝ DỮ LIỆU</span>
+                                            <small>Chọn thao tác bạn muốn thực hiện</small>
+                                        </div>
 
-                                    setIsCategoryPopupOpen(true);
-                                }}
-                            >
-                                <Plus size={17} strokeWidth={2} />
-                                <span>Thêm danh mục</span>
-                            </button>
+                                        <button
+                                            type="button"
+                                            className={styles.actionDropdownItem}
+                                            onClick={() => {
+                                                setShowActionMenu(false);
+                                                openCreateOrderPopup();
+                                            }}
+                                        >
+                                            <span className={`${styles.actionDropdownIcon} ${styles.actionOrderIcon}`}>
+                                                <ShoppingBag size={17} />
+                                            </span>
+                                            <span className={styles.actionDropdownText}>
+                                                <strong>Tạo đơn hàng</strong>
+                                                <small>Thêm đơn đặt hàng mới</small>
+                                            </span>
+                                            <ChevronRight size={16} />
+                                        </button>
 
-                            <button
-                                type="button"
-                                className={styles.addCategoryButton}
-                                onClick={() => {
-                                    if (!accessToken) {
-                                        setIsLoginOpen(true);
-                                        return;
-                                    }
+                                        <button
+                                            type="button"
+                                            className={styles.actionDropdownItem}
+                                            onClick={() => {
+                                                setShowActionMenu(false);
 
-                                    setIsManageCategoryOpen(true);
-                                }}
-                            >
-                                <Package size={17} strokeWidth={2} />
-                                <span>Quản lý danh mục</span>
-                            </button>
+                                                if (!accessToken) {
+                                                    setIsLoginOpen(true);
+                                                    return;
+                                                }
+
+                                                setIsCategoryPopupOpen(true);
+                                            }}
+                                        >
+                                            <span className={`${styles.actionDropdownIcon} ${styles.actionCreateIcon}`}>
+                                                <Plus size={17} />
+                                            </span>
+                                            <span className={styles.actionDropdownText}>
+                                                <strong>Thêm danh mục</strong>
+                                                <small>Tạo mặt hàng mới</small>
+                                            </span>
+                                            <ChevronRight size={16} />
+                                        </button>
+
+                                        <div className={styles.actionDropdownDivider} />
+
+                                        <button
+                                            type="button"
+                                            className={styles.actionDropdownItem}
+                                            onClick={() => {
+                                                setShowActionMenu(false);
+
+                                                if (!accessToken) {
+                                                    setIsLoginOpen(true);
+                                                    return;
+                                                }
+
+                                                setIsManageCategoryOpen(true);
+                                            }}
+                                        >
+                                            <span className={`${styles.actionDropdownIcon} ${styles.actionManageIcon}`}>
+                                                <Package size={17} />
+                                            </span>
+                                            <span className={styles.actionDropdownText}>
+                                                <strong>Quản lý danh mục</strong>
+                                                <small>Chỉnh sửa trạng thái hàng hóa</small>
+                                            </span>
+                                            <ChevronRight size={16} />
+                                        </button>
+
+                                        <div className={styles.actionDropdownDivider} />
+
+                                        <button
+                                            type="button"
+                                            className={styles.actionDropdownItem}
+                                            onClick={() => {
+                                                setShowActionMenu(false);
+
+                                                if (!accessToken) {
+                                                    setIsLoginOpen(true);
+                                                    return;
+                                                }
+
+                                                router.push('/account/activity-history');
+                                            }}
+                                        >
+                                            <span
+                                                className={`${styles.actionDropdownIcon} ${styles.actionHistoryIcon}`}
+                                            >
+                                                <Clock3 size={17} />
+                                            </span>
+                                            <span className={styles.actionDropdownText}>
+                                                <strong>Lịch sử hoạt động</strong>
+                                                <small>Xem lịch sử thay đổi đơn hàng và danh mục</small>
+                                            </span>
+                                            <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -1060,7 +1164,7 @@ export default function OrderManagement() {
                 onClose={() => setIsManageCategoryOpen(false)}
                 onUpdated={handleCategoryUpdated}
             />
-            
+
             <CreateOrderPopup
                 isOpen={isOrderPopupOpen}
                 onClose={() => setIsOrderPopupOpen(false)}

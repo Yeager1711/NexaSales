@@ -1,0 +1,798 @@
+.activityPage {
+    width: 95%;
+    max-width: 125rem;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 2.8rem 3.2rem 5rem;
+    color: #202a26;
+    background: #f6f7f3;
+}
+
+.pageHeader {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 19rem;
+    margin-bottom: 2.4rem;
+    padding: 3.2rem 3.6rem;
+    overflow: hidden;
+    color: #fff;
+    background: #244b3a;
+    border-radius: 1.8rem;
+
+    &::before {
+        position: absolute;
+        top: -11rem;
+        right: 12rem;
+        width: 32rem;
+        height: 32rem;
+        content: '';
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+    &::after {
+        position: absolute;
+        top: -5rem;
+        right: -5rem;
+        width: 27rem;
+        height: 27rem;
+        content: '';
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+}
+
+.headerContent {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    h1 {
+        margin: 0;
+        color: #fff;
+        font-size: 3.1rem;
+        font-weight: 750;
+        letter-spacing: -0.1rem;
+    }
+
+    p {
+        max-width: 48rem;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 1.35rem;
+        line-height: 1.7;
+    }
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.5rem;
+    color: #c2d7c5;
+    font-size: 1.15rem;
+    font-weight: 750;
+    letter-spacing: 0.16rem;
+}
+
+.headerIcon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 8rem;
+    height: 8rem;
+    flex-shrink: 0;
+    color: #d5e4d5;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 2rem;
+
+    svg {
+        width: 3.4rem;
+        height: 3.4rem;
+        stroke-width: 1.5;
+    }
+}
+
+.activityToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.2rem;
+    padding: 1.2rem 1.4rem;
+    background: #fffefa;
+    border: 1px solid #e9ede7;
+    border-radius: 1.4rem;
+    box-shadow: 0 0.4rem 1.8rem rgba(32, 42, 38, 0.025);
+}
+
+.searchBox {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: min(100%, 43rem);
+    height: 4.2rem;
+    padding: 0 1.2rem;
+    color: #879189;
+    background: #f6f7f3;
+    border: 1px solid transparent;
+    border-radius: 0.9rem;
+    transition: all 0.2s ease;
+
+    &:focus-within {
+        background: #fff;
+        border-color: #9caf9f;
+        box-shadow: 0 0 0 0.3rem rgba(49, 95, 76, 0.06);
+    }
+
+    input {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        color: #26352d;
+        font-family: inherit;
+        font-size: 1.3rem;
+        background: transparent;
+        border: none;
+        outline: none;
+
+        &::placeholder {
+            color: #a1aaa3;
+        }
+    }
+}
+
+.clearSearch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.7rem;
+    height: 2.7rem;
+    flex-shrink: 0;
+    color: #879189;
+    background: #e9ede7;
+    border: none;
+    border-radius: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+        color: #244b3a;
+        background: #dfe8dd;
+    }
+}
+
+.filterGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    background: #f5f7f3;
+    border-radius: 0.9rem;
+}
+
+.filterButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0 1.4rem;
+    color: #7d8982;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 650;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-radius: 0.7rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+        color: #315f4c;
+        background: #eaf0e8;
+    }
+}
+
+.filterActive {
+    color: #fff;
+    background: #315f4c;
+    box-shadow: 0 0.2rem 0.6rem rgba(36, 75, 58, 0.14);
+
+    &:hover {
+        color: #fff;
+        background: #244b3a;
+    }
+}
+
+.activityContent {
+    padding: 2.6rem 2.8rem;
+    background: #fffefa;
+    border: 1px solid #e9ede7;
+    border-radius: 1.6rem;
+    box-shadow: 0 0.5rem 2rem rgba(32, 42, 38, 0.025);
+}
+
+.activityContentHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #edf0eb;
+
+    h2 {
+        margin: 0 0 0.5rem;
+        color: #202a26;
+        font-size: 1.8rem;
+        font-weight: 750;
+        letter-spacing: -0.04rem;
+    }
+
+    p {
+        margin: 0;
+        color: #879189;
+        font-size: 1.25rem;
+    }
+}
+
+.liveIndicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.8rem 1.1rem;
+    color: #52745d;
+    font-size: 1.15rem;
+    font-weight: 650;
+    background: #f0f5ef;
+    border: 1px solid #e6eee4;
+    border-radius: 0.8rem;
+
+    span {
+        width: 0.7rem;
+        height: 0.7rem;
+        background: #5c9a6a;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0.3rem rgba(92, 154, 106, 0.1);
+    }
+}
+
+.timeline {
+    padding-top: 2.4rem;
+}
+
+.dateGroup+.dateGroup {
+    margin-top: 2.8rem;
+}
+
+.dateHeading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    padding: 0.8rem 1.1rem;
+    background: #f6f7f3;
+    border-radius: 0.7rem;
+
+    h3 {
+        margin: 0;
+        color: #315f4c;
+        font-size: 1.25rem;
+        font-weight: 750;
+    }
+}
+
+.dateDot {
+    width: 0.7rem;
+    height: 0.7rem;
+    flex-shrink: 0;
+    background: #52745d;
+    border-radius: 50%;
+}
+
+.dateCount {
+    margin-left: auto;
+    color: #9aa49d;
+    font-size: 1.15rem;
+}
+
+.timelineItems {
+    display: flex;
+    flex-direction: column;
+}
+
+.timelineItem {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    min-width: 0;
+    padding: 1.8rem 1.2rem;
+    border-bottom: 1px solid #f0f1ed;
+    transition: background 0.2s ease;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &:hover {
+        background: #fafbf8;
+    }
+}
+
+.avatarColumn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 4rem;
+    flex-shrink: 0;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    overflow: hidden;
+    color: #315f4c;
+    font-size: 1.2rem;
+    font-weight: 750;
+    background: #edf3eb;
+    border: 1px solid #e1e9df;
+    border-radius: 1.2rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.timelineLine {
+    display: none;
+}
+
+.activityBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.1rem 0;
+}
+
+.activityAuthor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.3rem;
+    margin-bottom: 0.7rem;
+
+    strong {
+        overflow: hidden;
+        color: #26352d;
+        font-size: 1.35rem;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.activityTime {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    color: #9aa49d;
+    font-size: 1.15rem;
+
+    svg {
+        color: #a4aea6;
+    }
+}
+
+.messageBubble {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    transition: none;
+
+    &:hover {
+        background: transparent;
+    }
+}
+
+.actionText {
+    margin: 0;
+    color: #77837a;
+    font-size: 1.3rem;
+    line-height: 1.65;
+
+    strong {
+        color: #26352d;
+        font-weight: 700;
+    }
+}
+
+.statusChange {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+}
+
+.statusNeutral {
+    color: #68746b;
+    background: #f0f2ee;
+    border-color: #e9ece6;
+}
+
+.statusSuccess {
+    color: #356c48;
+    background: #edf5eb;
+    border-color: #e1ecdf;
+}
+
+.statusDanger {
+    color: #a94c45;
+    background: #fbefed;
+    border-color: #f3e2de;
+}
+
+.statusInfo {
+    color: #456d8d;
+    background: #edf3f8;
+    border-color: #e1eaf1;
+}
+
+.statusArrow {
+    flex-shrink: 0;
+    color: #a3ada5;
+}
+
+.activityNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.9rem 1.1rem;
+    background: #f8f9f6;
+    border-left: 2px solid #c4d2c2;
+    border-radius: 0 0.6rem 0.6rem 0;
+
+    p {
+        margin: 0;
+        color: #78847b;
+        font-size: 1.2rem;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+}
+
+.noteLine {
+    display: none;
+}
+
+.activityMeta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+    color: #929d94;
+    font-size: 1.1rem;
+
+    svg {
+        color: #6e8b74;
+    }
+}
+
+.metaSeparator {
+    color: #c8cec8;
+}
+
+.emptyState,
+.loadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 32rem;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.emptyIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    margin-bottom: 1.8rem;
+    color: #52745d;
+    background: #edf3eb;
+    border: 1px solid #e3ebe0;
+    border-radius: 1.8rem;
+}
+
+.emptyState {
+    h3 {
+        margin: 0 0 0.8rem;
+        color: #26352d;
+        font-size: 1.65rem;
+        font-weight: 750;
+    }
+
+    p {
+        max-width: 38rem;
+        margin: 0;
+        color: #8a958e;
+        font-size: 1.3rem;
+        line-height: 1.7;
+    }
+
+    button {
+        margin-top: 1.5rem;
+        padding: 0.9rem 1.5rem;
+        color: #315f4c;
+        font-family: inherit;
+        font-size: 1.25rem;
+        font-weight: 700;
+        background: #edf3eb;
+        border: 1px solid #e3ebe0;
+        border-radius: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: #e2ece0;
+        }
+    }
+}
+
+.loadingState {
+    gap: 1.2rem;
+    color: #879189;
+    font-size: 1.3rem;
+}
+
+.loadingIcon {
+    animation: spin 0.9s linear infinite;
+}
+
+.loadMoreButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    width: 100%;
+    min-height: 4.4rem;
+    margin-top: 1.5rem;
+    color: #315f4c;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: #f2f6f0;
+    border: 1px solid #e5ece2;
+    border-radius: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+        color: #244b3a;
+        background: #eaf1e7;
+        border-color: #d9e5d7;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 900px) {
+    .activityPage {
+        padding: 2.2rem 2rem 4rem;
+    }
+
+    .activityToolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .searchBox {
+        width: 95%;
+    }
+
+    .filterGroup {
+        width: fit-content;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .activityPage {
+        padding: 1.5rem 1.2rem 3rem;
+        width: 95%;
+    }
+
+    .pageHeader {
+        min-height: 16rem;
+        margin-bottom: 1.5rem;
+        padding: 2.4rem 2rem;
+        border-radius: 1.3rem;
+    }
+
+    .headerContent {
+        h1 {
+            font-size: 2.4rem;
+        }
+
+        p {
+            font-size: 1.25rem;
+        }
+    }
+
+    .headerIcon {
+        width: 4.8rem;
+        height: 4.8rem;
+        border-radius: 1.3rem;
+
+        svg {
+            width: 2.4rem;
+            height: 2.4rem;
+        }
+    }
+
+    .activityToolbar {
+        gap: 1rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filterGroup {
+        width: 100%;
+    }
+
+    .filterButton {
+        flex: 1;
+        min-width: 0;
+        padding: 0 0.7rem;
+        font-size: 1.15rem;
+    }
+
+    .activityContent {
+        padding: 1.8rem 1.3rem;
+        border-radius: 1.2rem;
+    }
+
+    .activityContentHeader {
+        align-items: flex-start;
+
+        h2 {
+            font-size: 1.6rem;
+        }
+
+        p {
+            font-size: 1.15rem;
+        }
+    }
+
+    .liveIndicator {
+        padding: 0.6rem 0.8rem;
+        font-size: 1rem;
+        white-space: nowrap;
+    }
+
+    .timeline {
+        padding-top: 1.8rem;
+    }
+
+    .timelineItem {
+        gap: 1rem;
+        padding: 1.5rem 0.4rem;
+    }
+
+    .avatarColumn {
+        width: 3.4rem;
+    }
+
+    .avatar {
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 1rem;
+    }
+
+    .activityAuthor {
+        min-height: 2.5rem;
+
+        strong {
+            font-size: 1.25rem;
+        }
+    }
+
+    .activityTime {
+        font-size: 1.05rem;
+    }
+
+    .actionText {
+        font-size: 1.25rem;
+    }
+
+    .statusBadge {
+        font-size: 1.05rem;
+    }
+
+    .activityMeta {
+        font-size: 1.05rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .headerIcon {
+        display: none;
+    }
+
+    .activityContentHeader {
+        gap: 0.8rem;
+    }
+
+    .liveIndicator {
+        width: 1rem;
+        height: 1rem;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+        background: transparent;
+        border: none;
+
+        span {
+            width: 0.8rem;
+            height: 0.8rem;
+        }
+    }
+
+    .activityAuthor {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .dateCount {
+        font-size: 1.05rem;
+    }
+}

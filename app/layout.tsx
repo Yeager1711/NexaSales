@@ -17,7 +17,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body>
                 <ApiProvider>
                     <main className="container">{children}</main>
-                    <ToastContainer />
+                    <ToastContainer
+                        position="top-right"
+                        autoClose={3000}
+                        hideProgressBar={false}
+                        closeOnClick
+                        pauseOnHover
+                        draggable
+                        theme="light"
+                        style={{ zIndex: 2147483647 }}
+                    />
                 </ApiProvider>
             </body>
         </html>
