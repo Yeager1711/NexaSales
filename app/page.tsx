@@ -234,22 +234,65 @@ const formatOrderDate = (date: string | Date) => {
     return new Intl.DateTimeFormat('vi-VN').format(parsedDate);
 };
 
-const formatCompletedDate = (date?: string | null) => {
-    if (!date) return 'Chưa có thời gian';
+/**
+ * changed_at là MySQL DATETIME.
+ * API có thể serialize thành ISO có hậu tố Z, nhưng phần giờ vẫn là giờ Việt Nam.
+ * Vì vậy đọc trực tiếp các thành phần ngày giờ trong chuỗi, không parse bằng new Date().
+ */
+const formatCompletedDate = (value?: string | Date | null) => {
+    if (!value) return 'Chưa có thời gian';
 
-    const parsedDate = new Date(date);
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime())) return 'Chưa có thời gian';
 
-    if (Number.isNaN(parsedDate.getTime())) {
-        return 'Chưa có thời gian';
+        return new Intl.DateTimeFormat('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+        }).format(value);
     }
 
-    return new Intl.DateTimeFormat('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(parsedDate);
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+
+    if (!match) return 'Chưa có thời gian';
+
+    const [, year, month, day, hour, minute] = match;
+
+    return `${day}/${month}/${year}, ${hour}:${minute}`;
+};
+
+/**
+ * Chuyển chuỗi DATETIME thành số để sắp xếp.
+ * Không dùng new Date(value) vì hậu tố Z có thể khiến giờ VN bị hiểu nhầm là UTC.
+ */
+const parseStatusDate = (value: string | Date): number => {
+    if (value instanceof Date) {
+        return value.getTime();
+    }
+
+    if (!value) return 0;
+
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})/);
+
+    if (!match) {
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+    }
+
+    const [, year, month, day, hour, minute, second] = match;
+
+    return new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+        Number(hour),
+        Number(minute),
+        Number(second)
+    ).getTime();
 };
 
 const mapApiOrder = (apiOrder: ApiOrder): Order => {
@@ -274,7 +317,7 @@ const mapApiOrder = (apiOrder: ApiOrder): Order => {
 
     const statusHistories = (apiOrder.status_histories || [])
         .filter((history) => validStatuses.includes(history.new_status as OrderStatus))
-        .sort((a, b) => new Date(a.changed_at).getTime() - new Date(b.changed_at).getTime())
+        .sort((a, b) => parseStatusDate(a.changed_at) - parseStatusDate(b.changed_at))
         .map((history) => ({
             status: history.new_status as OrderStatus,
             changedAt: history.changed_at,
@@ -309,7 +352,7 @@ function getLatestStatusHistory(order: Order) {
     return (
         [...order.statusHistories]
             .filter((history) => history.status === order.status)
-            .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime())[0] || null
+            .sort((a, b) => parseStatusDate(b.changedAt) - parseStatusDate(a.changedAt))[0] || null
     );
 }
 
@@ -418,6 +461,7 @@ export default function OrderManagement() {
     }, [accessToken, getUserProfile]);
 
     /* ---------- LOAD ORDERS ---------- */
+
     const fetchOrders = useCallback(async () => {
         if (!accessToken) {
             setOrders([]);
@@ -867,7 +911,9 @@ export default function OrderManagement() {
                             <div className={styles.actionMenuWrap} ref={actionMenuRef}>
                                 <button
                                     type="button"
-                                    className={`${styles.actionMenuTrigger} ${showActionMenu ? styles.actionMenuTriggerActive : ''}`}
+                                    className={`${styles.actionMenuTrigger} ${
+                                        showActionMenu ? styles.actionMenuTriggerActive : ''
+                                    }`}
                                     onClick={() => setShowActionMenu((previous) => !previous)}
                                     aria-expanded={showActionMenu}
                                 >
@@ -875,7 +921,9 @@ export default function OrderManagement() {
                                     <span>Thao tác</span>
                                     <ChevronDown
                                         size={15}
-                                        className={`${styles.actionMenuChevron} ${showActionMenu ? styles.actionMenuChevronOpen : ''}`}
+                                        className={`${styles.actionMenuChevron} ${
+                                            showActionMenu ? styles.actionMenuChevronOpen : ''
+                                        }`}
                                     />
                                 </button>
 
