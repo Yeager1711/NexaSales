@@ -70,76 +70,117 @@ const getStatusClass = (status?: string | null) => {
     return styles.statusNeutral;
 };
 
-const getVietnamDateParts = (date: Date) => {
+const getDateTimeParts = (value: string | Date) => {
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime())) return null;
+
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: TIME_ZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23',
+        }).formatToParts(value);
+
+        const getPart = (type: string) => parts.find((part) => part.type === type)?.value || '';
+
+        return {
+            year: getPart('year'),
+            month: getPart('month'),
+            day: getPart('day'),
+            hour: getPart('hour'),
+            minute: getPart('minute'),
+            second: getPart('second'),
+        };
+    }
+
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}):(\d{2}))?/);
+
+    if (!match) return null;
+
+    return {
+        year: match[1],
+        month: match[2],
+        day: match[3],
+        hour: match[4] || '00',
+        minute: match[5] || '00',
+        second: match[6] || '00',
+    };
+};
+
+const getDateKey = (value: string | Date) => {
+    const parts = getDateTimeParts(value);
+
+    if (!parts) return '';
+
+    return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+const getTodayDateKey = () => {
     const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: TIME_ZONE,
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
-    }).formatToParts(date);
+    }).formatToParts(new Date());
 
-    return {
-        year: parts.find((part) => part.type === 'year')?.value || '',
-        month: parts.find((part) => part.type === 'month')?.value || '',
-        day: parts.find((part) => part.type === 'day')?.value || '',
-    };
+    const getPart = (type: string) => parts.find((part) => part.type === type)?.value || '';
+
+    return `${getPart('year')}-${getPart('month')}-${getPart('day')}`;
 };
 
-const getDateKey = (date: Date) => {
-    const { year, month, day } = getVietnamDateParts(date);
-    return `${year}-${month}-${day}`;
+const getYesterdayDateKey = () => {
+    const today = getTodayDateKey();
+
+    if (!today) return '';
+
+    const [year, month, day] = today.split('-').map(Number);
+    const yesterday = new Date(Date.UTC(year, month - 1, day - 1));
+
+    return [
+        yesterday.getUTCFullYear(),
+        String(yesterday.getUTCMonth() + 1).padStart(2, '0'),
+        String(yesterday.getUTCDate()).padStart(2, '0'),
+    ].join('-');
 };
 
-const getDateLabel = (date: Date) => {
-    const today = new Date();
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+const getDateLabel = (dateKey: string) => {
+    if (dateKey === getTodayDateKey()) return 'Hôm nay';
+    if (dateKey === getYesterdayDateKey()) return 'Hôm qua';
 
-    if (getDateKey(date) === getDateKey(today)) return 'Hôm nay';
-    if (getDateKey(date) === getDateKey(yesterday)) return 'Hôm qua';
+    const match = dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (!match) return 'Không xác định';
 
     return new Intl.DateTimeFormat('vi-VN', {
-        timeZone: TIME_ZONE,
         day: '2-digit',
         month: 'long',
         year: 'numeric',
-    }).format(date);
+        timeZone: 'UTC',
+    }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))));
 };
 
 const formatTime = (value: string | Date) => {
     if (!value) return '';
 
-    const date = new Date(value);
+    const parts = getDateTimeParts(value);
 
-    if (Number.isNaN(date.getTime())) return '';
+    if (!parts) return '';
 
-    return new Intl.DateTimeFormat('vi-VN', {
-        timeZone: TIME_ZONE,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-    }).format(date);
+    return `${parts.hour}:${parts.minute}:${parts.second}`;
 };
 
-const formatFullDate = (value?: string | null) => {
+const formatFullDate = (value?: string | Date | null) => {
     if (!value) return '—';
 
-    const dateOnlyMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const parts = getDateTimeParts(value);
 
-    if (dateOnlyMatch) {
-        return `${dateOnlyMatch[3]}/${dateOnlyMatch[2]}/${dateOnlyMatch[1]}`;
-    }
+    if (!parts) return '—';
 
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return '—';
-
-    return new Intl.DateTimeFormat('vi-VN', {
-        timeZone: TIME_ZONE,
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    }).format(date);
+    return `${parts.day}/${parts.month}/${parts.year}`;
 };
 
 const formatNumber = (value: number | string | null | undefined) => {
@@ -209,6 +250,7 @@ export default function ActivityHistory() {
                     if (!append) return result.activities;
 
                     const existingIds = new Set(previous.map((item) => item.historyId));
+
                     const newActivities = result.activities.filter((item) => !existingIds.has(item.historyId));
 
                     return [...previous, ...newActivities];
@@ -275,17 +317,16 @@ export default function ActivityHistory() {
         }[] = [];
 
         activities.forEach((activity) => {
-            const date = new Date(activity.changedAt);
+            const key = getDateKey(activity.changedAt);
 
-            if (Number.isNaN(date.getTime())) return;
+            if (!key) return;
 
-            const key = getDateKey(date);
             let group = groups.find((item) => item.key === key);
 
             if (!group) {
                 group = {
                     key,
-                    label: getDateLabel(date),
+                    label: getDateLabel(key),
                     items: [],
                 };
 
@@ -586,9 +627,12 @@ export default function ActivityHistory() {
                                                                             <span>{activity.order.customerPhone}</span>
                                                                         )}
                                                                     </div>
+
                                                                     {activity.order.paymentStatus && (
                                                                         <span
-                                                                            className={`${styles.paymentBadge} ${getStatusClass(activity.order.paymentStatus)}`}
+                                                                            className={`${styles.paymentBadge} ${getStatusClass(
+                                                                                activity.order.paymentStatus
+                                                                            )}`}
                                                                         >
                                                                             {getStatusLabel(
                                                                                 activity.order.paymentStatus
@@ -606,6 +650,7 @@ export default function ActivityHistory() {
                                                                             </strong>
                                                                         </div>
                                                                     )}
+
                                                                     {activity.order.quantity !== null &&
                                                                         activity.order.quantity !== undefined && (
                                                                             <div>
@@ -631,6 +676,7 @@ export default function ActivityHistory() {
                                                                                 </strong>
                                                                             </div>
                                                                         )}
+
                                                                     {activity.order.profit !== null &&
                                                                         activity.order.profit !== undefined && (
                                                                             <div
